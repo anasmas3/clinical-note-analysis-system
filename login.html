@@ -19,19 +19,18 @@
                 <p class="text-secondary text-small">Clinical Note Analysis System Portal</p>
             </div>
 
-            <!-- Demo Account Quick Selector (SRS Demonstration Helper) -->
             <div class="demo-credentials-box">
                 <h4>Demo Accounts (Click to Pre-fill):</h4>
                 <div class="demo-quick-buttons">
-                    <button type="button" class="demo-quick-btn" onclick="quickFill('sarah.mitchell@hospital.demo', 'provider')">
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('sarah.mitchell', 'provider')">
                         <span>🩺 <strong>Dr. Sarah Mitchell</strong> (Healthcare Provider)</span>
                         <span class="badge badge-primary">Provider</span>
                     </button>
-                    <button type="button" class="demo-quick-btn" onclick="quickFill('james.rodriguez@hospital.demo', 'staff')">
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('james.rodriguez', 'staff')">
                         <span>📋 <strong>James Rodriguez, RN</strong> (Clinical Staff)</span>
                         <span class="badge badge-teal">Staff</span>
                     </button>
-                    <button type="button" class="demo-quick-btn" onclick="quickFill('admin@hospital.demo', 'admin')">
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('admin', 'admin')">
                         <span>🛡️ <strong>Admin User</strong> (System Administrator)</span>
                         <span class="badge badge-warning">Admin</span>
                     </button>
@@ -42,8 +41,8 @@
 
             <form id="loginForm" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="loginEmail">Email Address <span class="required">*</span></label>
-                    <input type="email" id="loginEmail" class="form-input" placeholder="e.g. sarah.mitchell@hospital.demo" required autocomplete="username">
+                    <label class="form-label" for="loginUsername">Username <span class="required">*</span></label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="e.g. sarah.mitchell" required autocomplete="username">
                 </div>
 
                 <div class="form-group">
@@ -66,12 +65,12 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: var(--space-md);">
-                    Sign In to Portal
+                    Login
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
-                Don't have an account? <a href="register.html"><strong>Register as a new user</strong></a>
+                Don't have an account? <a href="register.html"><strong>Sign Up</strong></a>
             </div>
 
             <div class="text-center text-xs text-secondary" style="margin-top: var(--space-md);">

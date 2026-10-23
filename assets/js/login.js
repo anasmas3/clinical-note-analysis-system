@@ -6,12 +6,11 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
-    const emailInput = document.getElementById('loginEmail');
+    const usernameInput = document.getElementById('loginUsername');
     const passwordInput = document.getElementById('loginPassword');
     const togglePasswordBtn = document.getElementById('togglePassword');
     const loginError = document.getElementById('loginError');
 
-    // Toggle password visibility
     if (togglePasswordBtn && passwordInput) {
         togglePasswordBtn.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
@@ -21,31 +20,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Quick fill helper for demo accounts
-    window.quickFill = (email, role) => {
-        emailInput.value = email;
+    window.quickFill = (username, role) => {
+        usernameInput.value = username;
         passwordInput.value = 'password123!';
         Services.Auth.setCurrentRole(role);
         Utils.showToast(`Pre-filled credentials for ${role.toUpperCase()}`, 'info');
     };
 
-    // Form submission
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             loginError.classList.add('hidden');
             loginError.textContent = '';
 
-            const email = emailInput.value.trim();
+            const username = usernameInput.value.trim();
             const password = passwordInput.value;
 
-            if (!email || !password) {
-                loginError.textContent = 'Please enter both email and password.';
+            if (!username || !password) {
+                loginError.textContent = 'Please enter both username and password.';
                 loginError.classList.remove('hidden');
                 return;
             }
 
-            const result = Services.Auth.login(email, password);
+            const result = Services.Auth.login(username, password);
 
             if (result.success) {
                 Utils.showToast(`Welcome back, ${result.user.name}!`, 'success');
@@ -60,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 loginError.textContent = result.message;
                 loginError.classList.remove('hidden');
                 if (result.locked) {
-                    emailInput.disabled = true;
+                    usernameInput.disabled = true;
                     passwordInput.disabled = true;
                 }
             }

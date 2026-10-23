@@ -23,12 +23,17 @@
 
             <form id="registerForm" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="regFullName">Full Legal Name <span class="required">*</span></label>
+                    <label class="form-label" for="regFullName">Full Name <span class="required">*</span></label>
                     <input type="text" id="regFullName" class="form-input" placeholder="e.g. Dr. Jane Doe" required>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="regEmail">Institutional Email Address <span class="required">*</span></label>
+                    <label class="form-label" for="regUsername">Username <span class="required">*</span></label>
+                    <input type="text" id="regUsername" class="form-input" placeholder="e.g. jane.doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Email Address <span class="required">*</span></label>
                     <input type="email" id="regEmail" class="form-input" placeholder="jane.doe@hospital.demo" required>
                     <div class="form-hint">A simulated 24-hour verification link will be issued.</div>
                 </div>
@@ -36,14 +41,13 @@
                 <div class="form-group">
                     <label class="form-label" for="regRole">Select Role <span class="required">*</span></label>
                     <select id="regRole" class="form-select" required>
-                        <option value="provider">🩺 Healthcare Provider (Physician, Specialist)</option>
-                        <option value="staff">📋 Clinical Staff (Nurse, Triage, Records Specialist)</option>
+                        <option value="provider">🩺 Healthcare Provider</option>
+                        <option value="staff">📋 Clinical Staff</option>
+                        <option value="admin">🛡️ Administrator</option>
                     </select>
-                    <div class="form-hint">Administrators must be provisioned via existing IT administration.</div>
                 </div>
 
-                <!-- Conditional License Field for Provider (SRS §3.1.1) -->
-                <div id="licenseContainer" class="license-field-group">
+                <div id="licenseContainer" class="license-field-group hidden">
                     <label class="form-label" for="regLicense">Medical License ID <span class="required">*</span></label>
                     <input type="text" id="regLicense" class="form-input" placeholder="e.g. MD-2025-XXXXX">
                     <div class="form-hint">Healthcare Provider accounts remain in 'Pending' state until administrator verification.</div>
@@ -61,12 +65,10 @@
                         <button type="button" id="toggleRegPassword" class="password-toggle" aria-label="Toggle password visibility">👁️</button>
                     </div>
 
-                    <!-- Password strength visual meter -->
                     <div class="password-strength">
                         <div id="strengthBar" class="password-strength-bar weak"></div>
                     </div>
 
-                    <!-- Password Requirements Checklist (SRS Requirement) -->
                     <div class="password-requirements">
                         <div id="reqLength" class="password-req-item"><span>•</span> Minimum 12 characters long</div>
                         <div id="reqUpper" class="password-req-item"><span>•</span> At least one uppercase letter (A-Z)</div>
@@ -81,20 +83,13 @@
                     <input type="password" id="regConfirmPassword" class="form-input" placeholder="Re-type password" required autocomplete="new-password">
                 </div>
 
-                <div class="form-group">
-                    <label class="form-check">
-                        <input type="checkbox" required checked>
-                        <span>I confirm this is an educational demonstration prototype and no real PHI should be submitted.</span>
-                    </label>
-                </div>
-
                 <button type="submit" class="btn btn-teal btn-block btn-lg" style="margin-top: var(--space-md);">
-                    Submit Registration
+                    Create Account
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
-                Already have an account? <a href="login.html"><strong>Sign in here</strong></a>
+                Already have an account? <a href="login.html"><strong>Login</strong></a>
             </div>
         </div>
     </div>

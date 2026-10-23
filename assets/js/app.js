@@ -35,19 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
             Navigation.initInactivityWarning();
         }
 
-        // Inject Educational Prototype Watermark Banner if not present
-        if (!document.querySelector('.demo-disclaimer-banner')) {
-            const banner = document.createElement('div');
-            banner.className = 'demo-disclaimer-banner';
-            banner.style.cssText = 'background: #253247; color: #fff; font-size: 0.75rem; padding: 6px 16px; text-align: center; border-bottom: 2px solid #16A6A1; display: flex; align-items: center; justify-content: center; gap: 8px; z-index: 999;';
-            banner.innerHTML = `
-                <span>⚠️ <strong>EDUCATIONAL PROTOTYPE (PHASE 1):</strong> All clinical notes, patient identifiers, and NLP extraction results are synthetic demonstrations. No real clinical recommendations, backend database, or live EHR integration exist.</span>
-            `;
-            const mainContent = document.querySelector('.main-content');
-            if (mainContent) {
-                mainContent.insertBefore(banner, mainContent.firstChild);
-            }
-        }
     }
 
     // Global Modal dismiss on Backdrop click or Escape key

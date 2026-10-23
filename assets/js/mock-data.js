@@ -10,7 +10,9 @@ const MOCK_DATA = {
         {
             id: 'USR-001',
             name: 'Dr. Sarah Mitchell',
+            username: 'sarah.mitchell',
             email: 'sarah.mitchell@hospital.demo',
+            password: 'password123!',
             role: 'provider',
             licenseId: 'MD-2024-78901',
             department: 'Internal Medicine',
@@ -25,7 +27,9 @@ const MOCK_DATA = {
         {
             id: 'USR-002',
             name: 'James Rodriguez, RN',
+            username: 'james.rodriguez',
             email: 'james.rodriguez@hospital.demo',
+            password: 'password123!',
             role: 'staff',
             department: 'Nursing & Clinical Support',
             status: 'active',
@@ -39,7 +43,9 @@ const MOCK_DATA = {
         {
             id: 'USR-003',
             name: 'Alex Vance (System Admin)',
+            username: 'admin',
             email: 'admin@hospital.demo',
+            password: 'password123!',
             role: 'admin',
             department: 'Health Informatics & IT',
             status: 'active',
@@ -53,7 +59,9 @@ const MOCK_DATA = {
         {
             id: 'USR-004',
             name: 'Dr. Emily Chen',
+            username: 'emily.chen',
             email: 'emily.chen@hospital.demo',
+            password: 'password123!',
             role: 'provider',
             licenseId: 'MD-2023-45612',
             department: 'Cardiology',
@@ -68,7 +76,9 @@ const MOCK_DATA = {
         {
             id: 'USR-005',
             name: 'Dr. Michael Torres',
+            username: 'michael.torres',
             email: 'michael.torres@hospital.demo',
+            password: 'password123!',
             role: 'provider',
             licenseId: 'MD-2022-33201',
             department: 'Emergency Medicine',
@@ -83,7 +93,9 @@ const MOCK_DATA = {
         {
             id: 'USR-006',
             name: 'Lisa Park, CPT',
+            username: 'lisa.park',
             email: 'lisa.park@hospital.demo',
+            password: 'password123!',
             role: 'staff',
             department: 'Medical Records',
             status: 'active',
@@ -97,7 +109,9 @@ const MOCK_DATA = {
         {
             id: 'USR-007',
             name: 'Dr. Robert Kim',
+            username: 'robert.kim',
             email: 'robert.kim@hospital.demo',
+            password: 'password123!',
             role: 'provider',
             licenseId: 'MD-2021-99887',
             department: 'Pulmonology',

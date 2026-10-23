@@ -44,13 +44,18 @@ const Services = (() => {
             return currentUser;
         },
 
-        login(email, password) {
+        login(identifier, password) {
             const users = getInitialUsers();
-            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            const normalizedIdentifier = String(identifier || '').trim().toLowerCase();
+            const user = users.find(u => {
+                const usernameMatch = u.username && u.username.toLowerCase() === normalizedIdentifier;
+                const emailMatch = u.email && u.email.toLowerCase() === normalizedIdentifier;
+                return usernameMatch || emailMatch;
+            });
 
-            // Check lockout state
-            const failedAttempts = Utils.storage.get('failed_attempts_' + email, 0);
-            const lockUntil = Utils.storage.get('locked_until_' + email, 0);
+            const lockKey = normalizedIdentifier ? `failed_attempts_${normalizedIdentifier}` : 'failed_attempts_unknown';
+            const failedAttempts = Utils.storage.get(lockKey, 0);
+            const lockUntil = Utils.storage.get(`locked_until_${normalizedIdentifier}`, 0);
             const now = Date.now();
 
             if (lockUntil && now < lockUntil) {
@@ -63,7 +68,7 @@ const Services = (() => {
             }
 
             if (!user) {
-                return { success: false, message: 'Invalid email address or credentials.' };
+                return { success: false, message: 'Invalid username or password.' };
             }
 
             if (user.status === 'suspended') {
@@ -74,14 +79,16 @@ const Services = (() => {
                 return { success: false, message: 'Your healthcare provider registration is pending administrator approval and credential verification.' };
             }
 
-            // Demo password check: accept "password123!" or any >=12 char string for ease of university evaluation
-            if (password !== 'password123!' && password.length < 12) {
+            const storedPassword = user.password || 'password123!';
+            const passwordMatches = storedPassword === password;
+
+            if (!passwordMatches) {
                 const newAttempts = failedAttempts + 1;
-                Utils.storage.set('failed_attempts_' + email, newAttempts);
+                Utils.storage.set(lockKey, newAttempts);
 
                 if (newAttempts >= 5) {
-                    const lockTime = Date.now() + (15 * 60 * 1000); // 15-minute lock
-                    Utils.storage.set('locked_until_' + email, lockTime);
+                    const lockTime = Date.now() + (15 * 60 * 1000);
+                    Utils.storage.set(`locked_until_${normalizedIdentifier}`, lockTime);
                     return {
                         success: false,
                         locked: true,
@@ -95,9 +102,8 @@ const Services = (() => {
                 };
             }
 
-            // Successful simulated login
-            Utils.storage.remove('failed_attempts_' + email);
-            Utils.storage.remove('locked_until_' + email);
+            Utils.storage.remove(lockKey);
+            Utils.storage.remove(`locked_until_${normalizedIdentifier}`);
             currentUser = user;
             Utils.storage.set('currentUser', user);
 
@@ -108,19 +114,28 @@ const Services = (() => {
 
         register(userData) {
             const users = getInitialUsers();
-            const exists = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
-            if (exists) {
+            const normalizedUsername = String(userData.username || '').trim().toLowerCase();
+            const emailExists = users.find(u => u.email && u.email.toLowerCase() === String(userData.email || '').toLowerCase());
+            const usernameExists = users.find(u => u.username && u.username.toLowerCase() === normalizedUsername);
+
+            if (emailExists) {
                 return { success: false, message: 'A user with this email address already exists.' };
+            }
+
+            if (usernameExists) {
+                return { success: false, message: 'This username is already taken. Please choose another one.' };
             }
 
             const newUser = {
                 id: 'USR-' + String(users.length + 1).padStart(3, '0'),
                 name: userData.fullName,
+                username: normalizedUsername,
                 email: userData.email,
+                password: userData.password,
                 role: userData.role,
                 department: userData.department || 'General Practice',
                 licenseId: userData.role === 'provider' ? userData.licenseId : null,
-                status: userData.role === 'provider' ? 'pending' : 'active', // Providers require approval per SRS
+                status: userData.role === 'provider' ? 'pending' : 'active',
                 avatar: userData.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
                 joinDate: new Date().toISOString().split('T')[0],
                 lastLogin: null,
@@ -145,7 +160,7 @@ const Services = (() => {
                 pendingApproval: newUser.status === 'pending',
                 message: newUser.status === 'pending'
                     ? 'Registration submitted! As a Healthcare Provider, your professional license is undergoing administrator approval.'
-                    : 'Registration successful! Verification email has been simulated.'
+                    : 'Registration successful! Your account has been created.'
             };
         },
 
