@@ -1,0 +1,94 @@
+/* ===========================================
+   CNAS - Authentication Styles
+   Auth forms, password strength meters, demo account badges
+   =========================================== */
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl) var(--space-md);
+    background: linear-gradient(135deg, #F5F8FC 0%, #E8F0FB 100%);
+}
+
+.auth-card-wide {
+    width: 100%;
+    max-width: 520px;
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+    padding: var(--space-2xl);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+.auth-header .logo-badge {
+    width: 52px;
+    height: 52px;
+    background: var(--color-dark-navy);
+    color: var(--color-teal);
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-md);
+}
+
+.demo-credentials-box {
+    background: var(--color-bg);
+    border: 1px dashed var(--color-primary-blue);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-size: var(--font-size-xs);
+}
+
+.demo-credentials-box h4 {
+    font-size: var(--font-size-xs);
+    color: var(--color-primary-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-xs);
+}
+
+.demo-quick-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: var(--space-xs);
+}
+
+.demo-quick-btn {
+    text-align: left;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all var(--transition-fast);
+}
+
+.demo-quick-btn:hover {
+    background: var(--color-primary-blue-light);
+    border-color: var(--color-primary-blue);
+}
+
+.license-field-group {
+    background: #f0f7ff;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--color-primary-blue);
+    margin-bottom: var(--space-md);
+}

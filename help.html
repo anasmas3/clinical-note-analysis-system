@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help &amp; System Documentation — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content" style="max-width: 960px;">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Help, Architecture &amp; User Guide</h1>
+                        <p>Complete guide to evaluating the Clinical Note Analysis System (CNAS) Phase 1 Frontend Prototype.</p>
+                    </div>
+                </div>
+
+                <!-- Mandatory Educational Disclaimer Notice (Section 17) -->
+                <div class="alert alert-warning mb-xl" style="padding: var(--space-lg); border-left: 5px solid #d69e2e;">
+                    <span class="alert-icon" style="font-size: 2rem;">⚠️</span>
+                    <div class="alert-content">
+                        <div class="alert-title" style="font-size: 1.05rem;">MANDATORY EDUCATIONAL PROTOTYPE NOTICE</div>
+                        <p style="margin-bottom: 0; line-height: 1.6;">
+                            <strong>CNAS Phase 1 is an educational frontend prototype developed for a university Software Engineering course. It does not provide real clinical analysis, diagnosis, treatment recommendations, secure authentication, or EHR integration. All demonstration records and results are synthetic. Never enter real patient information.</strong> This prototype does not claim HIPAA, GDPR, or statutory medical device certification.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 1. System Overview -->
+                <div class="card mb-lg">
+                    <div class="card-header">
+                        <h3>1. System Purpose &amp; SRS Alignment</h3>
+                    </div>
+                    <div class="card-body" style="line-height: 1.7; font-size: 0.9rem;">
+                        <p>
+                            The <strong>Clinical Note Analysis System (CNAS)</strong> is designed to help healthcare professionals organize, review, and analyze unstructured clinical text (history and physicals, consultation notes, triage reports, and discharge summaries) using automated Natural Language Processing (NLP).
+                        </p>
+                        <p>
+                            In full production, CNAS extracts clinical concepts, verifies negation (e.g. distinguishing <em>"denies chest pain"</em> from positive symptoms), detects family history attribution, highlights source sentences in original notes, flags high-risk alerts, and outputs structured reports.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 2. User Roles & Capabilities -->
+                <div class="card mb-lg">
+                    <div class="card-header">
+                        <h3>2. Role-Based Capabilities (SRS §3.1.1.2)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md);">
+                            <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-primary-blue);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🩺 Healthcare Provider</h4>
+                                <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
+                                    <li>Upload and review notes</li>
+                                    <li>Interactive split-panel analysis workspace</li>
+                                    <li>Accept, edit, or reject extracted entities</li>
+                                    <li>Attach clinical observations to findings</li>
+                                    <li>Generate custom clinical reports</li>
+                                    <li>Participate in peer discussion forum</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-teal);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">📋 Clinical Staff</h4>
+                                <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
+                                    <li>Upload and manage assigned notes</li>
+                                    <li>Verify OCR quality (&lt;80% threshold flagging)</li>
+                                    <li>Flag uncertain entities for physician review</li>
+                                    <li>Generate operational departmental reports</li>
+                                    <li>Participate in discussion forum</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-dark-navy);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🛡️ Administrator</h4>
+                                <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
+                                    <li>User account provisioning &amp; provider licensing</li>
+                                    <li>Metadata-only note registry (privacy rule)</li>
+                                    <li>System parameters (file limits, timeouts)</li>
+                                    <li>Model precision/recall analytics &amp; rollback</li>
+                                    <li>Immutable security audit event log</li>
+                                    <li>Forum post moderation queue</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. How to Navigate the Demonstration -->
+                <div class="card mb-lg">
+                    <div class="card-header">
+                        <h3>3. Quick Demonstration Walkthrough</h3>
+                    </div>
+                    <div class="card-body" style="line-height: 1.7; font-size: 0.9rem;">
+                        <ol style="margin-left: 20px;">
+                            <li><strong>Switching Roles:</strong> Use the <em>"Demo Role"</em> dropdown in the top right corner of the navigation bar to instantly toggle between Provider, Staff, and Administrator interfaces.</li>
+                            <li><strong>Uploading Notes:</strong> Navigate to <a href="upload-note.html">Upload Note</a>. Click one of the sample fast-track buttons (e.g. <em>Annual Physical</em> or <em>Cardiology</em>), or drag a <code>.txt</code> file to test client-side file reading.</li>
+                            <li><strong>Analyzing Notes:</strong> On the <a href="analysis.html">Analysis Workspace</a>, observe the left panel displaying original clinical text and the right panel displaying structured findings. Click any <em>"Source"</em> badge to see the text highlight in the original document.</li>
+                            <li><strong>Reviewing Entities:</strong> Test the <em>Accept</em>, <em>Edit</em>, and <em>Reject</em> buttons on individual entity cards, or attach a clinician observation.</li>
+                            <li><strong>Generating Reports:</strong> Navigate to <a href="reports.html">Custom Reports</a> and click <em>"Export CSV"</em> to download a client-side aggregated report.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 4. Phase 1 Scope vs. Phase 2 PHP Backend Roadmap -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>4. Phase 1 vs. Phase 2 Architecture Roadmap</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container" style="border: 1px solid var(--color-border);">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subsystem</th>
+                                        <th>Phase 1 (Current Frontend)</th>
+                                        <th>Phase 2 (Future PHP Backend)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Authentication</strong></td>
+                                        <td>Client-side simulated sessions &amp; lockout</td>
+                                        <td>PHP JWT / HTTP-only secure cookie auth + MySQL</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Data Storage</strong></td>
+                                        <td>Centralized synthetic <code>MOCK_DATA</code> + localStorage</td>
+                                        <td>Relational MySQL / PostgreSQL database schema</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>NLP Engine</strong></td>
+                                        <td>Simulated pattern parser + predefined examples</td>
+                                        <td>Python/FastAPI microservice or server-side NLP API</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>File Ingestion</strong></td>
+                                        <td>Client-side FileReader (TXT) + mock multi-file queue</td>
+                                        <td>PHP <code>multipart/form-data</code> upload + OCR worker (Tesseract)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Service Layer</strong></td>
+                                        <td>Lightweight JavaScript abstraction in <code>services.js</code></td>
+                                        <td>Standard <code>fetch()</code> calls to PHP REST endpoints</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

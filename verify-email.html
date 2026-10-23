@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification — Clinical Note Analysis System</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card-wide" style="max-width: 520px; text-align: center;">
+            <div class="auth-header">
+                <a href="index.html" class="logo-badge" title="Return to Home">CN</a>
+                <h1>Verify Your Email</h1>
+                <p class="text-secondary text-small">A simulated verification message was sent to your registered institutional address.</p>
+            </div>
+
+            <div style="font-size: 3.5rem; margin-bottom: var(--space-md);">✉️</div>
+
+            <div class="alert alert-info" style="text-align: left;">
+                <span class="alert-icon">⏱️</span>
+                <div class="alert-content">
+                    <div class="alert-title">SRS §3.1.1 — 24-Hour Token Expiration</div>
+                    <p style="margin-bottom: 0;">Verification links expire automatically after 24 hours. Accounts must be confirmed prior to initiating clinical note analysis.</p>
+                </div>
+            </div>
+
+            <div id="pendingProviderBox" class="alert alert-warning hidden" style="text-align: left;">
+                <span class="alert-icon">🩺</span>
+                <div class="alert-content">
+                    <div class="alert-title">Healthcare Provider Approval Required</div>
+                    <p style="margin-bottom: 0;">Your medical license credentials have been submitted for administrator review. An administrator will verify your license ID in the User Management queue.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-xl);">
+                <button class="btn btn-primary btn-block" onclick="simulateVerification()">
+                    Simulate Clicking Verification Link
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="resendEmail()">
+                    Resend Verification Email
+                </button>
+                <a href="login.html" class="btn btn-ghost btn-block">Return to Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/utils.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('pending') === 'true') {
+            document.getElementById('pendingProviderBox').classList.remove('hidden');
+        }
+
+        function simulateVerification() {
+            Utils.showToast('Email verified successfully! Demonstration account is now active.', 'success');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1200);
+        }
+
+        function resendEmail() {
+            Utils.showToast('New simulated 24-hour verification token dispatched to email address.', 'info');
+        }
+    </script>
+</body>
+</html>

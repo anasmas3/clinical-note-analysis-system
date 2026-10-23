@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Clinical Note — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Upload Clinical Note &amp; New Analysis</h1>
+                        <p>Submit unstructured clinical documentation for automated NLP parsing and clinical review.</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <a href="notes.html" class="btn btn-secondary">View Note Repository</a>
+                    </div>
+                </div>
+
+                <!-- Demonstration Quick Template Buttons -->
+                <div class="alert alert-info" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <strong>💡 Demonstration Fast-Track:</strong> Pre-load sample clinical documentation to test extraction:
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="loadSampleNote('physical')">Annual Physical</button>
+                        <button type="button" class="btn btn-sm btn-teal" onclick="loadSampleNote('cardiology')">Cardiology Consult</button>
+                        <button type="button" class="btn btn-sm btn-warning" onclick="loadSampleNote('emergency')">Emergency Note</button>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 3fr 2fr; gap: var(--space-xl); align-items: start;">
+                    <!-- Left Column: Upload Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Encounter Details &amp; Document Upload</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="uploadNoteForm" novalidate>
+                                <div class="form-group">
+                                    <label class="form-label" for="noteTitle">Note Title / Description <span class="required">*</span></label>
+                                    <input type="text" id="noteTitle" class="form-input" placeholder="e.g. Outpatient Follow-up — Internal Medicine" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="patientRef">Patient Reference / ID <span class="required">*</span></label>
+                                    <input type="text" id="patientRef" class="form-input" placeholder="e.g. PT-2025-XXXX (De-identified token)" required>
+                                    <div class="form-hint">SRS §3.2 requirement: privacy-conscious patient reference token. Never enter real patient names.</div>
+                                </div>
+
+                                <!-- Drag & Drop Upload Zone (SRS §3.2) -->
+                                <div class="form-group">
+                                    <label class="form-label">Clinical Document File</label>
+                                    <div class="drop-zone" id="dropZone">
+                                        <div class="drop-zone-icon">📄</div>
+                                        <h3>Drag and drop clinical files here</h3>
+                                        <p>or click below to browse your computer</p>
+                                        <label for="fileInput" class="btn btn-secondary btn-sm" style="margin-top: var(--space-md); display: inline-block;">
+                                            Browse Files
+                                        </label>
+                                        <input type="file" id="fileInput" multiple accept=".txt,.docx,.pdf,.jpg,.png" class="sr-only">
+                                        <div class="text-xs text-secondary" style="margin-top: var(--space-md);">
+                                            Supported: <strong>TXT, DOCX, PDF, JPG, PNG</strong> • Max file size: <strong>25 MB</strong> • Bulk batch limit: <strong>50 files</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Selected Staged Files Display -->
+                                <div class="form-group">
+                                    <label class="form-label">Selected Files for Batch Queue</label>
+                                    <div id="selectedFilesList" style="background: var(--color-bg); padding: var(--space-sm); border-radius: var(--radius-md); border: 1px solid var(--color-border); max-height: 180px; overflow-y: auto;">
+                                        <div class="text-secondary text-xs text-center py-sm">No files selected yet.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Direct Clinical Text Input Area -->
+                                <div class="form-group">
+                                    <label class="form-label" for="manualNoteText">Clinical Note Text (Direct Entry / Extracted Preview)</label>
+                                    <textarea id="manualNoteText" class="form-textarea" style="min-height: 180px; font-family: var(--font-mono); font-size: 0.85rem;" placeholder="Paste clinical transcription, H&amp;P, or consultation note text here..."></textarea>
+                                </div>
+
+                                <!-- Upload Progress Bar Simulator -->
+                                <div id="uploadProgressBar" class="hidden" style="margin-bottom: var(--space-md);">
+                                    <div id="uploadStatusText" class="text-xs text-secondary" style="margin-bottom: 4px;">Uploading...</div>
+                                    <div class="progress-bar">
+                                        <div id="uploadProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                                    <span>🔬</span> Upload &amp; Run Simulated Analysis
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Standards, OCR Guidelines & Disclaimer -->
+                    <div>
+                        <!-- OCR Confidence Threshold Info Card (SRS §3.2) -->
+                        <div class="card mb-md">
+                            <div class="card-header">
+                                <h3>OCR Review Policy (SRS §3.2)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: flex; gap: var(--space-md); align-items: flex-start; margin-bottom: var(--space-md);">
+                                    <div style="font-size: 2rem;">🔍</div>
+                                    <div>
+                                        <h4 style="font-size: 0.95rem; margin-bottom: 2px;">Automated Quality Gate</h4>
+                                        <p class="text-secondary text-xs" style="margin-bottom: 0;">
+                                            Scanned PDF and image uploads with simulated OCR confidence score <strong>below 80%</strong> are automatically tagged with a <span class="badge badge-warning">Needs Review</span> status flag before analysis is finalized.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="progress-bar" style="height: 10px; margin-bottom: 6px;">
+                                    <div class="progress-bar-fill warning" style="width: 79%;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary);">
+                                    <span>0% Critical</span>
+                                    <span><strong>80% Threshold</strong></span>
+                                    <span>100% High Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Technical Prototype Disclaimer -->
+                        <div class="card" style="background: #fafcff; border-left: 4px solid var(--color-teal);">
+                            <div class="card-header">
+                                <h3>Prototype Capabilities Notice</h3>
+                            </div>
+                            <div class="card-body text-xs text-secondary" style="line-height: 1.6;">
+                                <p><strong>TXT Files:</strong> Read directly client-side via the browser FileReader API.</p>
+                                <p><strong>DOCX, PDF, JPG, PNG:</strong> Handled through simulated document ingestion. In Phase 2, these will be dispatched to server-side OCR and extraction pipelines.</p>
+                                <p style="margin-bottom: 0;"><strong>Security:</strong> All operations run strictly inside your browser. No data is transmitted to third-party cloud services or live AI endpoints.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/upload-note.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum Moderation Queue — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Forum Moderation Queue</h1>
+                        <p>Review reported community discussion posts, assess potential PHI disclosures, and enforce content guidelines.</p>
+                    </div>
+                </div>
+
+                <div class="card mb-xl">
+                    <div class="card-header">
+                        <h3>Reported Clinical Posts</h3>
+                        <span class="badge badge-warning">1 Flagged Item</span>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Reported Content Snippet</th>
+                                    <th>Author</th>
+                                    <th>Flag Reason</th>
+                                    <th>Flagged Timestamp</th>
+                                    <th class="text-right">Moderation Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>"Patient in room 402 with history of asthma..."</strong>
+                                        <div class="text-xs text-secondary">Thread: THR-002 (NLP Confidence Scores)</div>
+                                    </td>
+                                    <td>Dr. Robert Kim</td>
+                                    <td><span class="badge badge-error">Potential PHI (Room #)</span></td>
+                                    <td>2025-01-14 08:30</td>
+                                    <td class="text-right">
+                                        <div class="btn-group" style="justify-content: flex-end;">
+                                            <button type="button" class="btn btn-sm btn-ghost text-error" onclick="moderateAction('hide')">Hide Post</button>
+                                            <button type="button" class="btn btn-sm btn-warning" onclick="moderateAction('warn')">Issue Warning</button>
+                                            <button type="button" class="btn btn-sm btn-success" onclick="moderateAction('dismiss')">Dismiss</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" style="max-width: 600px;">
+                    <div class="card-header">
+                        <h3>Moderation Policy Rules</h3>
+                    </div>
+                    <div class="card-body text-xs text-secondary" style="line-height: 1.6;">
+                        <p><strong>1. Strict De-Identification:</strong> Any post containing room numbers, patient names, dates of birth, or MRNs must be hidden immediately.</p>
+                        <p><strong>2. Warning Protocol:</strong> First offenses receive an administrative warning; repeated offenses trigger automated 7-day posting suspension.</p>
+                        <p style="margin-bottom: 0;"><strong>3. Auditability:</strong> All moderator actions are logged permanently to the system audit trail.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        function moderateAction(action) {
+            if (action === 'hide') {
+                Utils.showToast('Post hidden from public view. Notice sent to author.', 'warning');
+            } else if (action === 'warn') {
+                Utils.showToast('Administrative warning recorded and sent to author.', 'info');
+            } else if (action === 'dismiss') {
+                Utils.showToast('Report dismissed as non-infringing.', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

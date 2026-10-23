@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>User Account Management</h1>
+                        <p>Provision clinical accounts, verify professional licenses, approve providers, and enforce suspensions.</p>
+                    </div>
+                </div>
+
+                <!-- User Filters -->
+                <div class="card mb-lg">
+                    <div class="card-body" style="padding: var(--space-md);">
+                        <div class="search-bar">
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="userSearchInput" class="form-input" placeholder="Search by name, institutional email, or license ID...">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="userRoleFilter" class="form-select" aria-label="Filter by user role">
+                                    <option value="all">All Roles</option>
+                                    <option value="provider">Healthcare Providers</option>
+                                    <option value="staff">Clinical Staff</option>
+                                    <option value="admin">Administrators</option>
+                                </select>
+
+                                <select id="userStatusFilter" class="form-select" aria-label="Filter by status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="pending">Pending Approval</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Data Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Registered Clinical &amp; Administrative Personnel</h3>
+                        <div class="text-xs text-secondary">SRS §3.1.1.2 Role-Based Access Control</div>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User &amp; Email</th>
+                                    <th>System Role</th>
+                                    <th>Medical License ID</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Administrative Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody">
+                                <tr><td colspan="6" class="text-center py-lg">Loading registered users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

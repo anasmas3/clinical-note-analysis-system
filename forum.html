@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Discussion Forum — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <!-- THREADS LIST SECTION -->
+                <div id="threadsListSection">
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <h1>Clinical Discussion Forum</h1>
+                            <p>Peer collaboration on documentation standards, NLP extraction nuances, and clinical guidelines.</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button type="button" class="btn btn-teal" onclick="openNewThreadModal()">
+                                <span>➕</span> Start New Discussion
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PHI Reminder Alert -->
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">🔒</span>
+                        <div class="alert-content">
+                            <div class="alert-title">PHI Protection Mandatory Notice (SRS §3.2)</div>
+                            <p style="margin-bottom: 0;">Clinical discussion posts must never contain Protected Health Information (PHI), patient names, or raw institutional record identifiers. Simulated checks verify content prior to publication.</p>
+                        </div>
+                    </div>
+
+                    <!-- Search and Category Filters -->
+                    <div class="card mb-lg">
+                        <div class="card-body" style="padding: var(--space-md);">
+                            <div class="search-bar">
+                                <div class="search-input-wrapper">
+                                    <span class="search-icon">🔍</span>
+                                    <input type="text" id="forumSearch" class="form-input" placeholder="Search forum threads by keyword, tag, or author...">
+                                </div>
+                                <div class="filter-group">
+                                    <select id="categoryFilter" class="form-select" aria-label="Filter by topic category">
+                                        <option value="all">All Categories</option>
+                                        <option value="Best Practices">Best Practices</option>
+                                        <option value="Analysis Help">Analysis Help</option>
+                                        <option value="Feature Requests">Feature Requests</option>
+                                        <option value="Reports">Reports &amp; Quality</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Threads Container -->
+                    <div id="forumThreadList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SINGLE THREAD DETAIL VIEW -->
+                <div id="threadDetailView" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="closeThreadView()">
+                            ← Back to All Threads
+                        </button>
+                        <button type="button" id="threadFollowBtn" class="btn btn-sm btn-secondary" onclick="toggleFollowCurrentThread()">
+                            + Follow Thread
+                        </button>
+                    </div>
+
+                    <!-- Thread Header Card -->
+                    <div class="card mb-lg" style="border-top: 3px solid var(--color-teal);">
+                        <div class="card-header">
+                            <div>
+                                <span class="badge badge-teal" id="threadViewCategory">Category</span>
+                                <h2 id="threadViewTitle" style="font-size: 1.25rem; margin-top: 6px; margin-bottom: 2px;">Thread Title</h2>
+                                <div class="text-xs text-secondary">
+                                    Initiated by <strong id="threadViewAuthor">Author</strong> on <span id="threadViewDate">Date</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Posts Stream -->
+                    <div id="threadPostsContainer">
+                        <!-- Post cards dynamically inserted here -->
+                    </div>
+
+                    <!-- Add Reply Card -->
+                    <div class="card" style="margin-top: var(--space-xl);">
+                        <div class="card-header">
+                            <h3>Post a Clinical Reply</h3>
+                            <span class="text-xs text-secondary">15-minute editing window applies</span>
+                        </div>
+                        <div class="card-body">
+                            <form id="postReplyForm">
+                                <div class="form-group">
+                                    <textarea id="replyContent" class="form-textarea" placeholder="Share your clinical insight or ask a follow-up question (ensure no patient identifiers are included)..." required style="min-height: 120px;"></textarea>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="text-xs text-secondary">⚠️ Simulated PHI pre-check active</span>
+                                    <button type="submit" class="btn btn-teal">
+                                        Publish Reply
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Create Thread Modal -->
+    <div class="modal-overlay" id="newThreadModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Start New Clinical Discussion</h3>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('newThreadModal')">&times;</button>
+            </div>
+            <form id="newThreadForm">
+                <div class="modal-body">
+                    <div class="alert alert-warning" style="font-size: 0.75rem; padding: 8px 12px; margin-bottom: var(--space-md);">
+                        Reminder: Never post real patient identifiable data (PHI) in community forums.
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="threadTitle">Discussion Title <span class="required">*</span></label>
+                        <input type="text" id="threadTitle" class="form-input" placeholder="e.g. Guidance on documenting pediatric allergy severity" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="threadCategory">Category <span class="required">*</span></label>
+                        <select id="threadCategory" class="form-select" required>
+                            <option value="Best Practices">Best Practices</option>
+                            <option value="Analysis Help">Analysis Help</option>
+                            <option value="Feature Requests">Feature Requests</option>
+                            <option value="Reports">Reports &amp; Quality</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="threadTags">Tags (comma separated)</label>
+                        <input type="text" id="threadTags" class="form-input" placeholder="pediatrics, allergies, documentation">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="threadContent">Topic Explanation / Clinical Context <span class="required">*</span></label>
+                        <textarea id="threadContent" class="form-textarea" placeholder="Detail the topic or standard you would like to discuss with the clinical team..." required style="min-height: 140px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('newThreadModal')">Cancel</button>
+                    <button type="submit" class="btn btn-teal">Create Discussion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/forum.js"></script>
+</body>
+</html>

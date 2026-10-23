@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNAS — Clinical Note Analysis System</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card-wide" style="max-width: 680px;">
+            <div class="auth-header">
+                <div class="logo-badge">CN</div>
+                <h1>Clinical Note Analysis System</h1>
+                <p class="text-secondary">SRS-Based Educational Prototype — Phase 1 (Frontend Demonstration)</p>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">ℹ️</span>
+                <div class="alert-content">
+                    <div class="alert-title">University Software Engineering Project</div>
+                    <p style="margin-bottom: 0;">This application demonstrates the complete frontend user workflows defined in the CNAS SRS. All medical records, analyses, and accounts are synthetic. Phase 2 will implement the backend in PHP.</p>
+                </div>
+            </div>
+
+            <div style="margin: var(--space-xl) 0;">
+                <h3 style="font-size: 1.1rem; margin-bottom: var(--space-sm);">Quick Demonstration Access</h3>
+                <p class="text-secondary text-small" style="margin-bottom: var(--space-md);">Select a demonstration role to enter the system immediately without manual credentials:</p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-md);">
+                    <div class="card" style="padding: var(--space-md); text-align: center; border-top: 3px solid var(--color-primary-blue);">
+                        <div style="font-size: 2rem; margin-bottom: 6px;">🩺</div>
+                        <h4 style="font-size: 1rem; margin-bottom: 4px;">Healthcare Provider</h4>
+                        <p class="text-secondary text-xs" style="margin-bottom: var(--space-md);">Upload, review extracted entities, verify negation, generate clinical reports.</p>
+                        <button class="btn btn-primary btn-sm btn-block" onclick="enterAs('provider')">Enter as Provider</button>
+                    </div>
+
+                    <div class="card" style="padding: var(--space-md); text-align: center; border-top: 3px solid var(--color-teal);">
+                        <div style="font-size: 2rem; margin-bottom: 6px;">📋</div>
+                        <h4 style="font-size: 1rem; margin-bottom: 4px;">Clinical Staff</h4>
+                        <p class="text-secondary text-xs" style="margin-bottom: var(--space-md);">Manage assigned notes, upload triage records, flag items for review.</p>
+                        <button class="btn btn-teal btn-sm btn-block" onclick="enterAs('staff')">Enter as Staff</button>
+                    </div>
+
+                    <div class="card" style="padding: var(--space-md); text-align: center; border-top: 3px solid var(--color-dark-navy);">
+                        <div style="font-size: 2rem; margin-bottom: 6px;">🛡️</div>
+                        <h4 style="font-size: 1rem; margin-bottom: 4px;">Administrator</h4>
+                        <p class="text-secondary text-xs" style="margin-bottom: var(--space-md);">Manage users, audit logs, model performance, system configuration.</p>
+                        <button class="btn btn-secondary btn-sm btn-block" onclick="enterAs('admin')">Enter as Admin</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: var(--space-md); justify-content: center; margin-top: var(--space-lg); border-top: 1px solid var(--color-border); padding-top: var(--space-lg);">
+                <a href="login.html" class="btn btn-secondary">Standard Login Screen</a>
+                <a href="register.html" class="btn btn-secondary">New User Registration</a>
+                <a href="help.html" class="btn btn-ghost">Project Overview & Guide</a>
+            </div>
+
+            <div class="text-center text-xs text-secondary" style="margin-top: var(--space-xl);">
+                CNAS Phase 1 Prototype • Department of Computer Science & Software Engineering
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script>
+        function enterAs(role) {
+            Services.Auth.setCurrentRole(role);
+            if (role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>
