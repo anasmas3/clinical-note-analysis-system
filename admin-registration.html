@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Registration — Clinical Note Analysis System</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card-wide">
+            <div class="auth-header">
+                <a href="index.html" class="logo-badge" title="Return to Home">CN</a>
+                <h1>Administrator Registration</h1>
+                <p class="text-secondary text-small">Create an administrator account for the Clinical Note Analysis System</p>
+            </div>
+
+            <div id="adminRegAlert" class="alert hidden" role="alert"></div>
+
+            <form id="adminRegisterForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="adminFullName">Full Name <span class="required">*</span></label>
+                    <input type="text" id="adminFullName" class="form-input" placeholder="e.g. John Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminUsername">Username <span class="required">*</span></label>
+                    <input type="text" id="adminUsername" class="form-input" placeholder="e.g. john.smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminEmail">Email Address <span class="required">*</span></label>
+                    <input type="email" id="adminEmail" class="form-input" placeholder="admin@hospital.demo" required>
+                    <div class="form-hint">A simulated 24-hour verification link will be issued.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminDepartment">Clinical Department</label>
+                    <input type="text" id="adminDepartment" class="form-input" placeholder="e.g. Administration, IT Department">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminPassword">Password <span class="required">*</span></label>
+                    <div class="password-wrapper">
+                        <input type="password" id="adminPassword" class="form-input" placeholder="Minimum 9 characters" required autocomplete="new-password">
+                        <button type="button" id="toggleAdminPassword" class="password-toggle" aria-label="Toggle password visibility">👁️</button>
+                    </div>
+
+                    <div class="password-strength">
+                        <div id="adminStrengthBar" class="password-strength-bar weak"></div>
+                    </div>
+
+                    <div class="password-requirements">
+                        <div id="adminReqLength" class="password-req-item"><span>•</span> Minimum 9 characters long</div>
+                        <div id="adminReqUpper" class="password-req-item"><span>•</span> At least one uppercase letter (A-Z)</div>
+                        <div id="adminReqNumber" class="password-req-item"><span>•</span> At least one numeric digit (0-9)</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminConfirmPassword">Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="adminConfirmPassword" class="form-input" placeholder="Re-type password" required autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn btn-teal btn-block btn-lg" style="margin-top: var(--space-md);">
+                    Create Administrator Account
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
+                Already have an account? <a href="login.html"><strong>Login</strong></a>
+            </div>
+
+            <div style="text-align: center; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px dashed var(--color-border); font-size: var(--font-size-sm);">
+                <a href="register.html">← Back to Regular Registration</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/admin-register.js"></script>
+</body>
+</html>

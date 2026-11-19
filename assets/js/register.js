@@ -1,6 +1,6 @@
 /* ===========================================
    CNAS - Registration Page Logic
-   Validates 12+ character mixed password,
+   Validates 9+ character password with uppercase and digit,
    conditional medical license field, and registration feedback.
    =========================================== */
 
@@ -16,9 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reqLength = document.getElementById('reqLength');
     const reqUpper = document.getElementById('reqUpper');
-    const reqLower = document.getElementById('reqLower');
     const reqNumber = document.getElementById('reqNumber');
-    const reqSymbol = document.getElementById('reqSymbol');
     const strengthBar = document.getElementById('strengthBar');
     const regAlert = document.getElementById('regAlert');
 
@@ -54,9 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             reqLength.className = 'password-req-item ' + (evalResult.length ? 'met' : '');
             reqUpper.className = 'password-req-item ' + (evalResult.hasUpper ? 'met' : '');
-            reqLower.className = 'password-req-item ' + (evalResult.hasLower ? 'met' : '');
             reqNumber.className = 'password-req-item ' + (evalResult.hasNumber ? 'met' : '');
-            reqSymbol.className = 'password-req-item ' + (evalResult.hasSymbol ? 'met' : '');
             strengthBar.className = 'password-strength-bar ' + evalResult.status;
         });
     }
@@ -82,8 +78,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (password.length < 12) {
-                regAlert.textContent = 'Password must be at least 12 characters long according to SRS specifications.';
+            const strength = Utils.evaluatePasswordStrength(password);
+            if (!strength.length || !strength.hasUpper || !strength.hasNumber) {
+                regAlert.textContent = 'Password must be at least 9 characters long, contain an uppercase letter and a numeric digit.';
                 regAlert.className = 'alert alert-error';
                 regAlert.classList.remove('hidden');
                 return;

@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentFileName === '') currentFileName = 'index.html';
 
     // List of public pages that do not require an active session
-    const publicPages = ['index.html', 'login.html', 'register.html', 'forgot-password.html', 'reset-password.html', 'verify-email.html'];
+    const publicPages = ['index.html', 'login.html', 'register.html', 'admin-registration.html', 'forgot-password.html', 'reset-password.html', 'verify-email.html'];
 
     if (!publicPages.includes(currentFileName)) {
         // Authenticated page: ensure user exists

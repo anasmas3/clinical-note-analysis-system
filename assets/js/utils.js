@@ -143,26 +143,22 @@ const Utils = {
     },
 
     /**
-     * Check password complexity requirements (SRS: min 12 chars, mixed case, numbers, symbols)
+     * Check password complexity requirements (min 9 chars, uppercase, number)
      */
     evaluatePasswordStrength(password) {
         const result = {
-            length: password.length >= 12,
+            length: password.length >= 9,
             hasUpper: /[A-Z]/.test(password),
-            hasLower: /[a-z]/.test(password),
             hasNumber: /[0-9]/.test(password),
-            hasSymbol: /[^A-Za-z0-9]/.test(password),
             score: 0,
             status: 'weak'
         };
 
         if (result.length) result.score += 2;
         if (result.hasUpper) result.score += 1;
-        if (result.hasLower) result.score += 1;
         if (result.hasNumber) result.score += 1;
-        if (result.hasSymbol) result.score += 1;
 
-        if (result.score >= 5 && result.length) {
+        if (result.score >= 4 && result.length) {
             result.status = 'strong';
         } else if (result.score >= 3) {
             result.status = 'medium';
