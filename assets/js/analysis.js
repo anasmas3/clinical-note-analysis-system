@@ -17,6 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentAnalysis = Services.Analysis.getAnalysisByNoteId(currentNoteId);
 
+    // Declared before the first renderWorkspace() call below; declaring it later
+    // caused "Cannot access 'currentEntityFilter' before initialization" and the
+    // entity list never rendered.
+    let currentEntityFilter = 'all';
+
     // Initialize Note Selector in header
     const noteSelector = document.getElementById('workspaceNoteSelector');
     if (noteSelector) {
@@ -155,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Entity Filter tabs (All, Diagnoses, Medications, Allergies, Symptoms, Labs)
-    let currentEntityFilter = 'all';
+    // (currentEntityFilter is declared near the top of this file, before the first render)
     window.setEntityFilter = (filterType) => {
         currentEntityFilter = filterType;
         document.querySelectorAll('.tab[data-filter]').forEach(t => {
@@ -233,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let sourceButton = '';
             if (entity.sourceSnippet) {
                 sourceButton = `
-                    <button type="button" class="entity-source-badge" onclick="highlightInNote('${Utils.escapeHtml(entity.sourceSnippet)}')" title="Click to highlight phrase in original note text">
+                    <button type="button" class="entity-source-badge" onclick="highlightInNote(${Utils.escapeHtml(JSON.stringify(entity.sourceSnippet))})" title="Click to highlight phrase in original note text">
                         <span>🔍 Source: "${Utils.escapeHtml(entity.sourceSnippet)}"</span>
                     </button>
                 `;

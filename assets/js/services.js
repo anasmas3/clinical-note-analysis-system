@@ -296,168 +296,148 @@ const Services = (() => {
         },
 
         _generateSimulatedResult(noteId, text) {
-            // Intelligent demo parser looking for keywords in the note
+            // Phase 1 demo analyzer: matches a SMALL fixed list of terms in the note.
+            // Rule: it only reports what is actually written in the note text.
+            // It never fills in doses, frequencies or allergies that the note does not state.
+            const startTime = Date.now();
             const entities = [];
             const criticalAlerts = [];
             let entCounter = 1;
+            text = text || '';
 
-            const lower = text.toLowerCase();
+            // Words before a finding (same sentence, up to 5 words) that change its meaning
+            const NEGATION = /\b(no|not|denies|denied|without|negative for|ruled out|nkda)\b/i;
+            const UNCERTAIN = /\b(possible|possibly|probable|probably|likely|suspected|suspect|query|r\/o|rule out)\b/i;
+            const FAMILY = /\b(mother|father|sister|brother|grandmother|grandfather|family history|fhx)\b/i;
 
-            // Diagnoses detection
-            if (lower.includes('hypertension') || lower.includes('high blood pressure')) {
-                entities.push({
-                    id: `ENT-${entCounter++}`,
-                    type: 'diagnosis',
-                    value: 'Essential Hypertension',
-                    context: 'current',
-                    negated: false,
-                    uncertain: false,
-                    confidence: 0.94,
-                    sourceSnippet: 'Hypertension',
-                    status: 'accepted',
-                    familyMember: null
-                });
-            }
+            const contextBefore = (index) => {
+                const before = text.slice(0, index);
+                const sentenceStart = Math.max(before.lastIndexOf('.'), before.lastIndexOf(';'), before.lastIndexOf('\n')) + 1;
+                const words = before.slice(sentenceStart).trim().split(/\s+/).filter(Boolean);
+                return words.slice(-5).join(' ');
+            };
+            const sentenceOf = (index) => {
+                const before = text.slice(0, index);
+                const from = Math.max(before.lastIndexOf('.'), before.lastIndexOf('\n')) + 1;
+                const rest = text.slice(index);
+                const stop = rest.search(/[.\n]/);
+                return text.slice(from, stop === -1 ? text.length : index + stop);
+            };
+            const scope = (index) => {
+                const ctx = contextBefore(index);
+                const fam = ctx.match(FAMILY);
+                return {
+                    negated: NEGATION.test(ctx),
+                    uncertain: UNCERTAIN.test(ctx),
+                    familyMember: fam ? fam[1].charAt(0).toUpperCase() + fam[1].slice(1).toLowerCase() : null
+                };
+            };
 
-            if (lower.includes('diabetes')) {
-                entities.push({
-                    id: `ENT-${entCounter++}`,
-                    type: 'diagnosis',
-                    value: 'Type 2 Diabetes Mellitus',
-                    context: 'current',
-                    negated: false,
-                    uncertain: false,
-                    confidence: 0.96,
-                    sourceSnippet: 'Diabetes Mellitus',
-                    status: 'accepted',
-                    familyMember: null
-                });
-                criticalAlerts.push({
-                    type: 'lab',
-                    severity: 'medium',
-                    title: 'Metabolic Finding',
-                    message: 'Patient history or findings indicate diabetes requiring ongoing glycemic monitoring.'
-                });
-            }
-
-            if (lower.includes('chest pain')) {
-                const isNegated = lower.includes('denies chest pain') || lower.includes('no chest pain');
-                entities.push({
-                    id: `ENT-${entCounter++}`,
-                    type: 'symptom',
-                    value: 'Chest pain',
-                    context: 'current',
-                    negated: isNegated,
-                    uncertain: false,
-                    confidence: 0.92,
-                    sourceSnippet: isNegated ? 'Denies chest pain' : 'chest pain',
-                    status: 'accepted',
-                    familyMember: null
-                });
-
-                if (!isNegated) {
-                    criticalAlerts.push({
-                        type: 'diagnosis',
-                        severity: 'high',
-                        title: 'Cardiovascular Symptom',
-                        message: 'Active chest pain reported in clinical note. Requires immediate clinical attention.'
-                    });
-                }
-            }
-
-            // Medication detection
-            const medMatches = [
-                { keyword: 'lisinopril', name: 'Lisinopril', dose: '20 mg', route: 'PO', freq: 'daily' },
-                { keyword: 'metformin', name: 'Metformin', dose: '1000 mg', route: 'PO', freq: 'BID' },
-                { keyword: 'aspirin', name: 'Aspirin', dose: '81 mg', route: 'PO', freq: 'daily' },
-                { keyword: 'atorvastatin', name: 'Atorvastatin', dose: '40 mg', route: 'PO', freq: 'daily' },
-                { keyword: 'morphine', name: 'Morphine', dose: '4 mg', route: 'IV', freq: 'PRN' },
-                { keyword: 'omeprazole', name: 'Omeprazole', dose: '20 mg', route: 'PO', freq: 'daily' }
+            // Diagnoses and symptoms (same terms the original demo supported)
+            const conditions = [
+                { pattern: /\b(hypertension|high blood pressure|HTN)\b/i, type: 'diagnosis', value: 'Essential Hypertension' },
+                { pattern: /\b(diabetes(?: mellitus)?|T2DM|DM2)\b/i, type: 'diagnosis', value: 'Type 2 Diabetes Mellitus', alert: { type: 'lab', severity: 'medium', title: 'Metabolic Finding', message: 'The note mentions diabetes, which requires ongoing glycemic monitoring.' } },
+                { pattern: /\bchest pain\b/i, type: 'symptom', value: 'Chest pain', alert: { type: 'diagnosis', severity: 'high', title: 'Cardiovascular Symptom', message: 'Active chest pain reported in clinical note. Requires immediate clinical attention.' } },
+                { pattern: /\bbreast cancer\b/i, type: 'diagnosis', value: 'Breast cancer' }
             ];
-
-            medMatches.forEach(m => {
-                if (lower.includes(m.keyword)) {
-                    entities.push({
-                        id: `ENT-${entCounter++}`,
-                        type: 'medication',
-                        value: m.name,
-                        dose: m.dose,
-                        route: m.route,
-                        frequency: m.freq,
-                        duration: 'As prescribed',
-                        confidence: 0.95,
-                        sourceSnippet: `${m.name} ${m.dose}`,
-                        status: 'accepted',
-                        familyMember: null
-                    });
+            conditions.forEach(c => {
+                const m = c.pattern.exec(text);
+                if (!m) return;
+                const ctx = scope(m.index);
+                entities.push({
+                    id: `ENT-${entCounter++}`,
+                    type: c.type,
+                    value: c.value,
+                    context: ctx.familyMember ? 'historical' : 'current',
+                    negated: ctx.negated,
+                    uncertain: ctx.uncertain,
+                    confidence: 0.9,
+                    sourceSnippet: m[0],
+                    status: 'pending',
+                    familyMember: ctx.familyMember
+                });
+                // Alerts only for findings that are present, about the patient, and not just "possible"
+                if (c.alert && !ctx.negated && !ctx.familyMember && !ctx.uncertain) {
+                    criticalAlerts.push(c.alert);
                 }
             });
 
-            // Allergies
-            if (lower.includes('penicillin')) {
+            // Medications: dose, route and frequency are read from the note, never assumed
+            const medNames = ['Lisinopril', 'Metformin', 'Aspirin', 'Atorvastatin', 'Morphine', 'Omeprazole'];
+            medNames.forEach(name => {
+                const re = new RegExp('\\b' + name + '\\b(\\s*(\\d+(?:\\.\\d+)?)\\s*(mg|mcg|g|ml|units?)\\b)?', 'i');
+                const m = re.exec(text);
+                if (!m) return;
+                // Look only at the words right after this drug, up to the next comma, "and" or sentence end,
+                // so details of the next drug are not attached to this one
+                let after = text.slice(m.index + m[0].length, m.index + m[0].length + 40);
+                const cut = after.search(/[,;.\n]|\band\b/i);
+                if (cut !== -1) after = after.slice(0, cut);
+                const routeMatch = after.match(/\b(PO|IV|IM|SC|SQ|subcut|topical|by mouth)\b/i);
+                const freqMatch = after.match(/\b(once daily|twice daily|three times daily|daily|BID|TID|QID|PRN|as needed|nightly|weekly)\b/i);
+                const ctx = scope(m.index);
+                entities.push({
+                    id: `ENT-${entCounter++}`,
+                    type: 'medication',
+                    value: name,
+                    dose: m[2] ? `${m[2]} ${m[3]}` : 'Not stated in note',
+                    route: routeMatch ? routeMatch[1] : 'Not stated in note',
+                    frequency: freqMatch ? freqMatch[1] : 'Not stated in note',
+                    duration: 'Not stated in note',
+                    negated: ctx.negated,
+                    uncertain: ctx.uncertain,
+                    confidence: 0.9,
+                    sourceSnippet: m[0].trim(),
+                    status: 'pending',
+                    familyMember: null
+                });
+            });
+
+            // Allergy: only when the note links penicillin to an allergy
+            const allergy = /\b(allerg\w*[^.\n]{0,30}?penicillin|penicillin[^.\n]{0,15}?allerg\w*)/i.exec(text);
+            if (allergy) {
+                const ctx = scope(allergy.index);
+                const reactionMatch = sentenceOf(allergy.index).match(/\b(rash|hives|urticaria|anaphylaxis|swelling|angioedema)\b/i);
                 entities.push({
                     id: `ENT-${entCounter++}`,
                     type: 'allergy',
                     value: 'Penicillin',
-                    reaction: 'Rash / Anaphylaxis risk',
-                    confidence: 0.98,
-                    sourceSnippet: 'Penicillin',
-                    status: 'accepted',
-                    familyMember: null
-                });
-                criticalAlerts.push({
-                    type: 'allergy',
-                    severity: 'high',
-                    title: 'Drug Allergy: Penicillin',
-                    message: 'Severe documented hypersensitivity to Penicillin.'
-                });
-            }
-
-            // Family history context demonstration
-            if (lower.includes('mother had breast cancer') || lower.includes('mother: breast cancer')) {
-                entities.push({
-                    id: `ENT-${entCounter++}`,
-                    type: 'diagnosis',
-                    value: 'Breast cancer',
-                    context: 'historical',
-                    negated: false,
-                    uncertain: false,
-                    confidence: 0.93,
-                    sourceSnippet: 'Mother: Breast cancer',
-                    status: 'accepted',
-                    familyMember: 'Mother'
-                });
-            }
-
-            // Fallback default entities if text was very short
-            if (entities.length === 0) {
-                entities.push({
-                    id: `ENT-001`,
-                    type: 'symptom',
-                    value: 'General malaise',
-                    context: 'current',
-                    negated: false,
-                    uncertain: true,
-                    confidence: 0.78,
-                    sourceSnippet: text.substring(0, 30),
+                    reaction: reactionMatch ? reactionMatch[1] : 'Reaction not stated in note',
+                    negated: ctx.negated,
+                    uncertain: ctx.uncertain,
+                    confidence: 0.9,
+                    sourceSnippet: allergy[0],
                     status: 'pending',
                     familyMember: null
                 });
+                if (!ctx.negated) {
+                    criticalAlerts.push({
+                        type: 'allergy',
+                        severity: 'high',
+                        title: 'Drug Allergy: Penicillin',
+                        message: 'The note documents a penicillin allergy' + (reactionMatch ? ` (${reactionMatch[1]}).` : '.')
+                    });
+                }
             }
+
+            const present = entities.filter(e => !e.negated && !e.familyMember);
+            const avg = entities.length ? entities.reduce((s, e) => s + e.confidence, 0) / entities.length : null;
 
             return {
                 id: 'ANL-' + Math.floor(100 + Math.random() * 900),
                 noteId: noteId,
-                modelVersion: 'CNAS-NLP-v2.1-demo',
-                processingTime: '1.45 seconds',
-                overallConfidence: 0.88,
+                modelVersion: 'CNAS Phase 1 demo keyword matcher',
+                processingTime: ((Date.now() - startTime) / 1000).toFixed(2) + ' seconds',
+                overallConfidence: avg,
                 analyzedDate: new Date().toISOString(),
                 summary: {
-                    chiefComplaint: 'Clinical consultation and review.',
-                    keyFindings: ['Simulated NLP extraction performed on uploaded note.'],
-                    diagnoses: entities.filter(e => e.type === 'diagnosis').map(e => e.value).join(', ') || 'None explicitly identified',
-                    medications: entities.filter(e => e.type === 'medication').map(e => `${e.value} ${e.dose || ''}`).join(', ') || 'No active medications detected',
-                    treatmentPlan: 'Clinical review recommended by attending healthcare provider.'
+                    chiefComplaint: 'Not extracted by the Phase 1 demo analyzer (see the original note).',
+                    keyFindings: entities.length
+                        ? ['Demo keyword matching found ' + entities.length + ' term(s) from its small fixed list. Verify every item against the note.']
+                        : ['No terms from the demo list were found. The Phase 1 demo only recognises a small fixed list of terms, so this does not mean the note has no findings.'],
+                    diagnoses: present.filter(e => e.type === 'diagnosis').map(e => e.value).join(', ') || 'None found by the demo analyzer',
+                    medications: present.filter(e => e.type === 'medication').map(e => e.dose === 'Not stated in note' ? `${e.value} (dose not stated)` : `${e.value} ${e.dose}`).join(', ') || 'None found by the demo analyzer',
+                    treatmentPlan: 'Not extracted by the Phase 1 demo analyzer.'
                 },
                 entities: entities,
                 criticalAlerts: criticalAlerts
