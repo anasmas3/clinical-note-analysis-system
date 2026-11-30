@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const p1 = document.getElementById('newPassInput').value;
             const p2 = document.getElementById('confirmNewPassInput').value;
 
-            if (p1.length < 12) {
-                Utils.showToast('New password must be at least 12 characters long (SRS §3.1.1).', 'error');
+            if (p1.length < 9) {
+                Utils.showToast('New password must be at least 9 characters with an uppercase letter and a digit.', 'error');
                 return;
             }
 

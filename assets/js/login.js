@@ -49,6 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     if (result.user.role === 'admin') {
                         window.location.href = 'admin-dashboard.html';
+                    } else if (result.user.role === 'user') {
+                        window.location.href = 'user-dashboard.html';
                     } else {
                         window.location.href = 'dashboard.html';
                     }

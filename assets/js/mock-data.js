@@ -107,6 +107,22 @@ const MOCK_DATA = {
             analysesCount: 12
         },
         {
+            id: 'USR-008',
+            name: 'Jordan Taylor',
+            username: 'jordan.taylor',
+            email: 'jordan.taylor@hospital.demo',
+            password: 'password123!',
+            role: 'user',
+            department: 'General',
+            status: 'active',
+            avatar: 'JT',
+            joinDate: '2025-01-05',
+            lastLogin: '2025-01-14T08:00:00',
+            mfaEnabled: false,
+            notesCount: 0,
+            analysesCount: 0
+        },
+        {
             id: 'USR-007',
             name: 'Dr. Robert Kim',
             username: 'robert.kim',
