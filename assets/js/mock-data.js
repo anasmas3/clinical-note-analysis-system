@@ -518,7 +518,7 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
         'NOTE-001': {
             id: 'ANL-001',
             noteId: 'NOTE-001',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'Demo rule-based analyser',
             processingTime: '2.15 seconds',
             overallConfidence: 0.91,
             analyzedDate: '2025-01-12T10:32:15',
@@ -593,7 +593,7 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
         'NOTE-002': {
             id: 'ANL-002',
             noteId: 'NOTE-002',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'Demo rule-based analyser',
             processingTime: '1.87 seconds',
             overallConfidence: 0.86,
             analyzedDate: '2025-01-13T14:22:30',
@@ -641,7 +641,7 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
         'NOTE-003': {
             id: 'ANL-003',
             noteId: 'NOTE-003',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'Demo rule-based analyser',
             processingTime: '1.52 seconds',
             overallConfidence: 0.92,
             analyzedDate: '2025-01-14T02:17:45',

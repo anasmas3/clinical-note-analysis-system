@@ -96,16 +96,84 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleEl) titleEl.textContent = currentNote.title;
         if (metaEl) {
             metaEl.innerHTML = `
-                <span>ID: <strong>${currentNote.id}</strong></span> • 
-                <span>Patient: <code>${currentNote.patientRef}</code></span> • 
-                <span>Format: <strong>${currentNote.fileType.toUpperCase()}</strong></span>
+                <span>${currentNote.id}</span>, patient <code>${currentNote.patientRef}</code>, ${currentNote.fileType.toUpperCase()} file
             `;
         }
 
         if (textContainer) {
-            // Render plain text with data-phrase anchors
-            textContainer.innerHTML = Utils.escapeHtml(currentNote.noteText || '[No note text recorded]');
+            // Note text with every finding marked in its type's highlighter colour (FR-30)
+            renderMarkedNote(null);
         }
+    }
+
+    // ---------- Highlighted note (FR-30 source links) ----------
+    // (function declarations are hoisted, so the first render can use them)
+    function hlClass(type) {
+        return 'hl-' + (['diagnosis', 'medication', 'allergy', 'symptom', 'lab', 'vital'].includes(type) ? type : 'other');
+    }
+
+    // Finds where each finding's source phrase is in the note (first match, no overlaps)
+    function findMarks(text) {
+        const lower = text.toLowerCase();
+        const taken = [];
+        const marks = [];
+        ((currentAnalysis && currentAnalysis.entities) || []).forEach(e => {
+            if (!e.sourceSnippet || e.status === 'rejected') return;
+            const needle = e.sourceSnippet.toLowerCase().trim();
+            if (!needle) return;
+            let from = 0, idx;
+            while ((idx = lower.indexOf(needle, from)) !== -1) {
+                const end = idx + needle.length;
+                if (!taken.some(([a, b]) => idx < b && end > a)) {
+                    taken.push([idx, end]);
+                    marks.push({ start: idx, end, entity: e });
+                    break;
+                }
+                from = idx + 1;
+            }
+        });
+        return marks.sort((a, b) => a.start - b.start);
+    }
+
+    function renderMarkedNote(activeEntityId) {
+        const box = document.getElementById('originalNoteText');
+        if (!box) return;
+        const text = currentNote.noteText || '[No note text recorded]';
+        let html = '', pos = 0;
+        findMarks(text).forEach(m => {
+            const e = m.entity;
+            const cls = ['hl', hlClass(e.type)];
+            if (e.negated) cls.push('is-negated');
+            if (e.familyMember) cls.push('is-family');
+            if (e.id === activeEntityId) cls.push('is-active');
+            const label = `${e.type}: ${e.value}${e.negated ? ' (negated)' : ''}${e.familyMember ? ' (family: ' + e.familyMember + ')' : ''}`;
+            html += Utils.escapeHtml(text.slice(pos, m.start)) +
+                `<mark class="${cls.join(' ')}" data-entity="${e.id}" title="${Utils.escapeHtml(label)}" tabindex="0">` +
+                Utils.escapeHtml(text.slice(m.start, m.end)) + '</mark>';
+            pos = m.end;
+        });
+        box.innerHTML = html + Utils.escapeHtml(text.slice(pos));
+        return box.querySelector('.hl.is-active');
+    }
+
+    // Clicking a mark in the note opens its finding on the right
+    const noteBox = document.getElementById('originalNoteText');
+    if (noteBox) {
+        const openFinding = (target) => {
+            const mark = target.closest && target.closest('.hl');
+            if (!mark) return;
+            const id = mark.dataset.entity;
+            if (currentEntityFilter !== 'all') window.setEntityFilter('all');
+            renderMarkedNote(id);
+            const card = document.getElementById('card-' + id);
+            if (card) {
+                document.querySelectorAll('.entity-row.is-active').forEach(c => c.classList.remove('is-active'));
+                card.classList.add('is-active');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+        noteBox.addEventListener('click', (e) => openFinding(e.target));
+        noteBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFinding(e.target); } });
     }
 
     // Right Panel: Summary, Critical Alerts, Structured Entities
@@ -141,8 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 criticalBox.classList.remove('hidden');
                 criticalBox.innerHTML = `
                     <div class="critical-alerts-header">
-                        <span>🚨</span>
-                        <span>CRITICAL SAFETY &amp; CLINICAL ALERTS (${currentAnalysis.criticalAlerts.length})</span>
+                        <span>Check before acting: ${currentAnalysis.criticalAlerts.length} alert${currentAnalysis.criticalAlerts.length === 1 ? '' : 's'}</span>
                     </div>
                     ${currentAnalysis.criticalAlerts.map(alert => `
                         <div class="critical-alert-item severity-${alert.severity}">
@@ -192,16 +259,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Context badges (Negation, Uncertainty, Family history, Historical)
             let contextBadges = '';
             if (entity.negated) {
-                contextBadges += `<span class="entity-context-badge negated" title="Negation detected: finding ruled out or absent">❌ Negated / Absent</span>`;
+                contextBadges += `<span class="entity-context-badge negated" title="Negation detected: finding ruled out or absent">Negated: not present</span>`;
             }
             if (entity.uncertain) {
-                contextBadges += `<span class="entity-context-badge uncertain" title="Hedge word detected: finding is possible/uncertain">❓ Uncertain / Possible</span>`;
+                contextBadges += `<span class="entity-context-badge uncertain" title="Hedge word detected: finding is possible/uncertain">Uncertain</span>`;
             }
             if (entity.familyMember) {
-                contextBadges += `<span class="entity-context-badge family" title="Family Medical History: does NOT apply to primary patient">👨‍👩‍👦 Family: ${Utils.escapeHtml(entity.familyMember)}</span>`;
+                contextBadges += `<span class="entity-context-badge family" title="Family Medical History: does NOT apply to primary patient">Family history: ${Utils.escapeHtml(entity.familyMember)}</span>`;
             }
             if (entity.context === 'historical') {
-                contextBadges += `<span class="entity-context-badge historical">⏳ Historical</span>`;
+                contextBadges += `<span class="entity-context-badge historical">Past history</span>`;
             }
 
             // Medication detail breakdown
@@ -238,8 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
             let sourceButton = '';
             if (entity.sourceSnippet) {
                 sourceButton = `
-                    <button type="button" class="entity-source-badge" onclick="highlightInNote(${Utils.escapeHtml(JSON.stringify(entity.sourceSnippet))})" title="Click to highlight phrase in original note text">
-                        <span>🔍 Source: "${Utils.escapeHtml(entity.sourceSnippet)}"</span>
+                    <button type="button" class="entity-source-badge" onclick="highlightInNote(${Utils.escapeHtml(JSON.stringify(entity.sourceSnippet))}, '${entity.id}')" title="Show this phrase in the note">
+                        Show in note: “${Utils.escapeHtml(entity.sourceSnippet)}”
                     </button>
                 `;
             }
@@ -261,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="entity-row status-${entity.status}" id="card-${entity.id}">
                     <div class="entity-top">
                         <div>
-                            <span class="badge badge-primary uppercase" style="font-size: 0.7rem;">${entity.type}</span>
+                            <span class="type-chip ${hlClass(entity.type)}">${Utils.escapeHtml(entity.type.charAt(0).toUpperCase() + entity.type.slice(1))}</span>
                             <span class="entity-title ${entity.negated ? 'entity-negated' : ''}" style="margin-left: 6px;">
                                 ${Utils.escapeHtml(entity.value)}
                             </span>
@@ -281,46 +348,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div class="entity-actions-bar">
                         <button type="button" class="btn btn-sm ${entity.status === 'accepted' ? 'btn-success' : 'btn-ghost'}" onclick="setEntityStatus('${entity.id}', 'accepted')" title="Accept extracted entity">
-                            ✓ Accept
+                            Accept
                         </button>
                         <button type="button" class="btn btn-sm btn-ghost" onclick="openEditEntityModal('${entity.id}')" title="Correct entity value">
-                            ✏️ Edit
+                            Edit
                         </button>
                         <button type="button" class="btn btn-sm ${entity.status === 'rejected' ? 'btn-danger' : 'btn-ghost'}" onclick="setEntityStatus('${entity.id}', 'rejected')" title="Reject entity (false positive)">
-                            ✕ Reject
+                            Reject
                         </button>
                         <button type="button" class="btn btn-sm btn-ghost" onclick="openObservationModal('${entity.id}')" title="Attach clinical observation">
-                            💬 Add Note
+                            Add note
                         </button>
                     </div>
                 </div>
             `;
         }).join('');
+        // keep the note marks in step with accept/reject/edit
+        const active = document.querySelector('#originalNoteText .hl.is-active');
+        renderMarkedNote(active ? active.dataset.entity : null);
     }
 
     // Bidirectional source text highlighter (FR-30)
-    window.highlightInNote = (snippet) => {
-        const textContainer = document.getElementById('originalNoteText');
-        if (!textContainer || !snippet) return;
-
-        const full = currentNote.noteText;
-        const highlighted = Utils.highlightSnippetInText(full, snippet);
-        textContainer.innerHTML = highlighted;
-
-        // Scroll highlight into view
-        const activeMark = textContainer.querySelector('.highlight.active');
-        if (activeMark) {
-            activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            Utils.showToast(`Navigated to source reference in original note.`, 'info', 2500);
+    window.highlightInNote = (snippet, entityId) => {
+        let id = entityId;
+        if (!id && currentAnalysis) {
+            const hit = currentAnalysis.entities.find(e => e.sourceSnippet === snippet);
+            id = hit && hit.id;
+        }
+        const mark = renderMarkedNote(id);
+        if (mark) {
+            mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            Utils.showToast('This phrase could not be found in the note text.', 'warning', 3000);
         }
     };
 
-    // Reset full note view
+    // Clear the active mark (colours stay)
     window.resetNoteHighlight = () => {
-        const textContainer = document.getElementById('originalNoteText');
-        if (textContainer) {
-            textContainer.innerHTML = Utils.escapeHtml(currentNote.noteText);
-        }
+        renderMarkedNote(null);
+        document.querySelectorAll('.entity-row.is-active').forEach(c => c.classList.remove('is-active'));
     };
 
     // Status toggle (Accept, Reject)

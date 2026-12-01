@@ -272,3 +272,39 @@ const Utils = {
 if (typeof window !== 'undefined') {
     window.Utils = Utils;
 }
+
+/* -------------------------------------------
+   Theme helper: interface chrome (buttons, tabs, headings, alerts) is text-only.
+   Removes decorative emoji from those elements, including ones rendered later.
+   User content (notes, forum posts) is never touched.
+   ------------------------------------------- */
+(function () {
+    if (typeof document === 'undefined') return;
+    const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]+/gu;
+    const SCOPE = '.btn, .tab, .card-header h3, .card-header h4, .page-header-actions, .critical-alerts-header, ' +
+        '.alert-title, .entity-source-badge, .entity-context-badge, .stat-card-label, .demo-quick-btn, .form-check span';
+    function clean(root) {
+        if (!root || !root.querySelectorAll) return;
+        const els = root.matches && root.matches(SCOPE) ? [root, ...root.querySelectorAll(SCOPE)] : root.querySelectorAll(SCOPE);
+        els.forEach(el => {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(n => {
+                if (!EMOJI.test(n.nodeValue)) return;
+                EMOJI.lastIndex = 0;
+                const out = n.nodeValue.replace(EMOJI, '').replace(/^\s+/, n.previousSibling ? ' ' : '');
+                n.nodeValue = out;
+            });
+            // drop spans that are now empty
+            el.querySelectorAll('span').forEach(s => { if (!s.textContent.trim() && !s.children.length) s.remove(); });
+        });
+    }
+    function start() {
+        clean(document.body);
+        new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) clean(n); })))
+            .observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();

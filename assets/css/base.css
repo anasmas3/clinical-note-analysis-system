@@ -6,37 +6,37 @@
 /* CSS Custom Properties / Design Tokens */
 :root {
     /* Primary Colors */
-    --color-dark-navy: #173B65;
-    --color-primary-blue: #3478C5;
-    --color-primary-blue-hover: #2a63a8;
-    --color-primary-blue-light: #e8f0fb;
-    --color-teal: #16A6A1;
-    --color-teal-hover: #128f8a;
-    --color-teal-light: #e6f7f6;
+    --color-dark-navy: #17302A;
+    --color-primary-blue: #1E5B4B;
+    --color-primary-blue-hover: #164637;
+    --color-primary-blue-light: #E3EFE9;
+    --color-teal: #1E5B4B;
+    --color-teal-hover: #164637;
+    --color-teal-light: #E3EFE9;
     
     /* Backgrounds */
-    --color-bg: #F5F8FC;
+    --color-bg: #F3F6F4;
     --color-white: #FFFFFF;
     
     /* Text */
-    --color-text-primary: #253247;
-    --color-text-secondary: #718096;
-    --color-text-light: #a0aec0;
+    --color-text-primary: #17302A;
+    --color-text-secondary: #56685F;
+    --color-text-light: #8A9A92;
     --color-text-inverse: #FFFFFF;
     
     /* Borders & Dividers */
-    --color-border: #E3EAF2;
-    --color-border-light: #f0f4f8;
+    --color-border: #D6E0DB;
+    --color-border-light: #E8EEEA;
     
     /* Status Colors */
-    --color-success: #38A169;
-    --color-success-bg: #f0fff4;
-    --color-warning: #D69E2E;
-    --color-warning-bg: #fffff0;
-    --color-error: #E53E3E;
-    --color-error-bg: #fff5f5;
-    --color-info: #3182CE;
-    --color-info-bg: #ebf8ff;
+    --color-success: #2F7D4F;
+    --color-success-bg: #E8F4EC;
+    --color-warning: #9A6200;
+    --color-warning-bg: #FBF3E2;
+    --color-error: #A8281F;
+    --color-error-bg: #FBECEA;
+    --color-info: #2D5F8A;
+    --color-info-bg: #E8F0F7;
     
     /* Confidence Colors */
     --color-confidence-high: #38A169;
@@ -44,16 +44,16 @@
     --color-confidence-low: #E53E3E;
     
     /* Shadows */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
-    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-sm: none;
+    --shadow-md: 0 6px 18px rgba(23, 48, 42, 0.10);
+    --shadow-lg: 0 18px 48px rgba(23, 48, 42, 0.18);
+    --shadow-card: none;
     
     /* Border Radius */
     --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
     --radius-full: 9999px;
     
     /* Spacing Scale */
@@ -66,15 +66,16 @@
     --space-3xl: 64px;
     
     /* Typography */
-    --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --font-family: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+    --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
     
-    --font-size-xs: 0.75rem;
+    --font-size-xs: 0.8125rem;
     --font-size-sm: 0.875rem;
-    --font-size-base: 1rem;
-    --font-size-lg: 1.125rem;
-    --font-size-xl: 1.25rem;
-    --font-size-2xl: 1.5rem;
+    --font-size-base: 0.9375rem;
+    --font-size-lg: 1.0625rem;
+    --font-size-xl: 1.3125rem;
+    --font-size-2xl: 1.75rem;
     --font-size-3xl: 1.875rem;
     --font-size-4xl: 2.25rem;
     

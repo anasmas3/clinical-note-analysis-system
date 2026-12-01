@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
     <link rel="stylesheet" href="assets/css/analysis.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
 </head>
 <body>
     <div class="app-layout">
@@ -23,7 +24,7 @@
             <main class="page-content" style="max-width: 100%;">
                 <!-- Mandatory AI Clinician Warning Banner (NFR-28) -->
                 <div class="mandatory-ai-banner">
-                    <span>⚠️ <strong>DEMO ANALYSIS — AI-GENERATED OR SIMULATED RESULTS — REQUIRES CLINICIAN REVIEW.</strong> All extractions must be verified prior to clinical action.</span>
+                    <span><strong>Decision support only.</strong> These results come from a demo rule-based analyser. Check every finding against the note before acting (NFR-28).</span>
                     <span class="text-xs" style="color: #cbd5e0;" id="analysisModelBadge">Rule-based demo</span>
                 </div>
 
@@ -31,24 +32,24 @@
                 <div class="card mb-md">
                     <div class="card-body" style="padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
                         <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-                            <label for="workspaceNoteSelector" style="font-weight: 600; font-size: 0.85rem;">Encounter Note:</label>
+                            <label for="workspaceNoteSelector" style="font-weight: 700; font-size: 0.875rem;">Note</label>
                             <select id="workspaceNoteSelector" class="form-select" style="min-width: 320px; font-size: 0.85rem;" aria-label="Select clinical encounter to analyze">
                                 <!-- Populated dynamically -->
                             </select>
                             <button type="button" class="btn btn-sm btn-secondary" onclick="reRunAnalysis()" title="Execute simulated NLP analysis">
-                                <span>🔄</span> Re-Run Analysis
+                                Run analysis again
                             </button>
                         </div>
 
                         <div class="btn-group">
                             <button type="button" class="btn btn-sm btn-secondary" onclick="copyAnalysisSummary()">
-                                <span>📋</span> Copy Summary
+                                Copy summary
                             </button>
                             <button type="button" class="btn btn-sm btn-secondary" onclick="downloadTextReport()">
-                                <span>📥</span> Download Report
+                                Download report
                             </button>
                             <a href="feedback.html" class="btn btn-sm btn-teal">
-                                <span>⭐</span> Submit Feedback
+                                Rate this analysis
                             </a>
                         </div>
                     </div>
@@ -71,13 +72,17 @@
                                 <div class="text-xs text-secondary" id="originalNoteMeta">Loading encounter info...</div>
                             </div>
                             <button type="button" class="btn btn-sm btn-ghost" onclick="resetNoteHighlight()" title="Clear active highlights">
-                                Clear Highlight
+                                Clear selection
                             </button>
                         </div>
                         <div class="workspace-panel-body">
-                            <div class="text-xs text-secondary mb-sm" style="display: flex; align-items: center; gap: 6px;">
-                                <span class="badge badge-teal">Interactive</span>
-                                <span>Clicking source badges on the right scrolls &amp; highlights matching note phrases.</span>
+                            <div class="hl-legend" aria-label="Highlight colours">
+                                <span><i class="hl-diagnosis"></i>Diagnosis</span>
+                                <span><i class="hl-medication"></i>Medication</span>
+                                <span><i class="hl-allergy"></i>Allergy</span>
+                                <span><i class="hl-symptom"></i>Symptom</span>
+                                <span><i class="hl-lab"></i>Lab or vital</span>
+                                <span><i class="dashed"></i>Negated or family history</span>
                             </div>
                             <div class="note-text-display" id="originalNoteText">
                                 <!-- Rendered original note text with clickable marks -->
@@ -89,8 +94,8 @@
                     <div class="workspace-panel">
                         <div class="workspace-panel-header">
                             <div>
-                                <h3 style="font-size: 1rem; margin-bottom: 2px;">Structured Clinical Results</h3>
-                                <div class="text-xs text-secondary">A. Summary • B. Clinical Entities • C. Context &amp; Verification</div>
+                                <h3 style="font-size: 1rem; margin-bottom: 2px;">Findings to review</h3>
+                                <div class="text-xs text-secondary">Click a highlight in the note to jump to its finding.</div>
                             </div>
                         </div>
                         <div class="workspace-panel-body">
@@ -102,7 +107,7 @@
                             <!-- Section A: Clinical Summary -->
                             <div class="card mb-md">
                                 <div class="card-header" style="padding: 10px 16px;">
-                                    <h4 style="font-size: 0.9rem; margin-bottom: 0;">A. Clinical Summary</h4>
+                                    <h4 style="font-size: 0.9rem; margin-bottom: 0;">Summary</h4>
                                 </div>
                                 <div class="card-body" style="padding: var(--space-md); font-size: 0.85rem;">
                                     <div style="margin-bottom: 8px;">
@@ -130,7 +135,7 @@
                             <div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
                                     <h4 style="font-size: 0.95rem; margin-bottom: 0;">
-                                        B. Extracted Entities &amp; Review <span id="filteredEntitiesCount" class="text-xs text-secondary"></span>
+                                        Findings <span id="filteredEntitiesCount" class="text-xs text-secondary"></span>
                                     </h4>
                                 </div>
 

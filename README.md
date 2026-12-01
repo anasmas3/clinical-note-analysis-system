@@ -36,6 +36,11 @@ The pages follow our SRS (CNAS_SRS_v1.0). Requirement IDs (FR-xx, NFR-xx) appear
 
 All patients and notes are fictional. Never enter real patient data.
 
+### Look and feel
+- "Clinical chart" theme in `assets/css/chart-theme.css`, loaded last on every page. Colours and sizes are tokens in `base.css`.
+- Fonts are bundled in `assets/fonts` (no internet needed): **Atkinson Hyperlegible** for the interface (made for legibility; its slashed zero keeps 0 and O apart in MRNs and doses) and **Source Serif 4** for page titles and note text. Both use the SIL Open Font License.
+- On the review page every finding is highlighted in the note in its type's colour, and the finding cards use the same colours. Click a highlight to jump to its finding.
+
 ---
 
 ## 2. How to run
