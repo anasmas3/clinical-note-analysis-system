@@ -12,9 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (user) {
         document.getElementById('profileName').textContent = user.name;
         document.getElementById('profileEmail').textContent = user.email;
-        document.getElementById('profileRole').textContent = user.role.toUpperCase();
+        document.getElementById('profileRole').textContent = ({ provider: 'Doctor', staff: 'Nurse', admin: 'Admin', patient: 'Patient' })[user.role] || user.role;
         document.getElementById('profileDept').textContent = user.department || 'Clinical Practice';
-        document.getElementById('profileLicense').textContent = user.licenseId || 'Not Applicable';
+        document.getElementById('profileLicense').textContent = user.department || '—';
         document.getElementById('profileMfa').textContent = user.mfaEnabled ? 'Enabled (Simulated)' : 'Disabled';
     }
 
@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const p1 = document.getElementById('newPassInput').value;
             const p2 = document.getElementById('confirmNewPassInput').value;
 
-            if (p1.length < 9) {
-                Utils.showToast('New password must be at least 9 characters with an uppercase letter and a digit.', 'error');
+            if (!Utils.evaluatePasswordStrength(p1).valid) {
+                Utils.showToast('New password must be at least 8 characters with letters and digits (FR-01).', 'error');
                 return;
             }
 

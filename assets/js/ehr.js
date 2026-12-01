@@ -1,52 +1,46 @@
 /* ===========================================
-   CNAS - EHR Integration Controller
-   Simulates HL7 FHIR R4 patient lookup, SMART on FHIR
-   OAuth 2.0 handshake, and sync audit logs.
+   CNAS - Mock EHR page (FR-41, simulated)
+   Calls the simulated FHIR API (FR-40) in Services.EHR and shows
+   the result as JSON and as a simple readable list.
    =========================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const ehrData = Services.EHR.getStatus();
-    const lookupInput = document.getElementById('patientLookupId');
-    const lookupBtn = document.getElementById('btnLookupPatient');
-    const fhirResourceView = document.getElementById('fhirResourceContainer');
-    const fhirJsonOutput = document.getElementById('fhirJsonOutput');
+    const patientSel = document.getElementById('ehrPatient');
+    const typeSel = document.getElementById('ehrResource');
+    const btn = document.getElementById('btnEhrFetch');
+    const jsonOut = document.getElementById('fhirJsonOutput');
+    const readable = document.getElementById('ehrReadable');
+    const requestLine = document.getElementById('ehrRequestLine');
+    if (!patientSel) return;
 
-    // Populate Integration Logs
-    const logTableBody = document.getElementById('ehrLogsTableBody');
-    if (logTableBody && ehrData.connectionLogs) {
-        logTableBody.innerHTML = ehrData.connectionLogs.map(log => `
-            <tr>
-                <td>${Utils.formatDateTime(log.timestamp)}</td>
-                <td><strong>${Utils.escapeHtml(log.event)}</strong></td>
-                <td><span class="badge ${log.status === 'info' ? 'badge-primary' : 'badge-warning'}">${log.status}</span></td>
-                <td class="text-xs text-secondary">${Utils.escapeHtml(log.details)}</td>
-            </tr>
-        `).join('');
-    }
+    patientSel.innerHTML = Services.EHR.getPatientRefs()
+        .map(r => `<option value="${Utils.escapeHtml(r)}">${Utils.escapeHtml(r)}</option>`).join('');
 
-    // Simulated Patient Lookup via FHIR R4
-    if (lookupBtn && lookupInput) {
-        lookupBtn.addEventListener('click', () => {
-            const id = lookupInput.value.trim() || 'PT-2024-0891';
-            Utils.showToast(`Simulating FHIR R4 GET /Patient/${id}...`, 'info');
-
-            const fhirRecord = Services.EHR.lookupPatientDemo(id);
-            if (fhirJsonOutput) {
-                fhirJsonOutput.textContent = JSON.stringify(fhirRecord, null, 2);
-            }
-            if (fhirResourceView) {
-                fhirResourceView.classList.remove('hidden');
-            }
-        });
-    }
-
-    // Connection Probe Test Simulation
-    window.testEHRConnection = () => {
-        Utils.showToast('Testing FHIR R4 endpoint: Simulated handshake successful. Endpoint waiting for Phase 2 backend bridge.', 'info', 5000);
+    const describe = (r) => {
+        switch (r.resourceType) {
+            case 'Patient': return `MRN ${r.id}${r.birthDate ? ' · born ' + r.birthDate : ''}`;
+            case 'Condition': return `${r.code.text} (${r.clinicalStatus.coding[0].code})`;
+            case 'MedicationStatement': return `${r.medicationCodeableConcept.text}: ${r.dosage[0].text}`;
+            case 'Observation': return `${r.code.text}: ${r.valueString || '—'}${r.referenceRange ? ' (ref ' + r.referenceRange[0].text + ')' : ''}${r.interpretation ? ' ⚠️ abnormal' : ''}`;
+            default: return r.resourceType;
+        }
     };
 
-    // Sync Simulation
-    window.triggerEHRWriteback = () => {
-        Utils.showToast('Simulated Writeback: Encounters queued for FHIR DocumentReference export in Phase 2.', 'success');
+    const run = () => {
+        const ref = patientSel.value;
+        const type = typeSel.value;
+        const res = Services.EHR.search(type, ref);
+        requestLine.textContent = `GET /api/fhir/${type}?patient=${ref}`;
+        jsonOut.textContent = JSON.stringify(res, null, 2);
+        if (res.resourceType !== 'Bundle') {
+            readable.innerHTML = `<div class="alert alert-error">${Utils.escapeHtml(res.issue[0].diagnostics)}</div>`;
+            return;
+        }
+        readable.innerHTML = res.total === 0
+            ? `<p class="text-secondary text-sm">No ${Utils.escapeHtml(type)} resources for this patient in the analysed notes.</p>`
+            : `<ul style="list-style: disc; margin-left: 18px; line-height: 1.8;">${res.entry.map(e => `<li>${Utils.escapeHtml(describe(e.resource))}</li>`).join('')}</ul>`;
     };
+
+    btn.addEventListener('click', run);
+    run();
 });

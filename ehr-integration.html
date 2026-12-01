@@ -22,117 +22,56 @@
             <main class="page-content">
                 <div class="page-header">
                     <div class="page-header-left">
-                        <h1>EHR Interoperability &amp; Integration</h1>
-                        <p>HL7 FHIR R4 and HL7 v2 clinical data exchange configuration and bidirectional sync simulator.</p>
-                    </div>
-                    <div class="page-header-actions">
-                        <button type="button" class="btn btn-primary" onclick="testEHRConnection()">
-                            <span>🔌</span> Test FHIR Handshake
-                        </button>
+                        <h1>Mock EHR (simulated)</h1>
+                        <p>Shows the analysed data of a patient as FHIR R4 resources, the way the CNAS FHIR API returns them (FR-40, FR-41).</p>
                     </div>
                 </div>
 
-                <!-- Prominent Status Banner (SRS §3.2 requirement) -->
+                <!-- Status banner (NFR-29) -->
                 <div class="alert alert-warning" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                     <div>
-                        <strong>⚠️ STATUS: Not Connected — Phase 2 / Future Integration (Demonstration Interface)</strong>
-                        <div class="text-xs" style="margin-top: 2px;">Live electronic health record exchanges require Phase 2 PHP backend bridges and institution-approved OAuth tokens.</div>
+                        <strong>⚠️ Simulated EHR: not connected to a real hospital system</strong>
+                        <div class="text-xs" style="margin-top: 2px;">All data comes from the demo notes in this prototype. Supported resources: Patient, Condition, MedicationStatement, Observation.</div>
                     </div>
-                    <span class="badge badge-warning">Simulated Sandbox</span>
+                    <span class="badge badge-warning">Simulated</span>
+                </div>
+
+                <div class="card mb-lg">
+                    <div class="card-body" style="display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: flex-end;">
+                        <div class="form-group" style="margin: 0; min-width: 220px;">
+                            <label class="form-label" for="ehrPatient">Patient (MRN)</label>
+                            <select id="ehrPatient" class="form-select"></select>
+                        </div>
+                        <div class="form-group" style="margin: 0; min-width: 220px;">
+                            <label class="form-label" for="ehrResource">Resource type</label>
+                            <select id="ehrResource" class="form-select">
+                                <option>Patient</option>
+                                <option>Condition</option>
+                                <option>MedicationStatement</option>
+                                <option>Observation</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnEhrFetch" class="btn btn-teal">Send request</button>
+                    </div>
                 </div>
 
                 <div class="grid" style="grid-template-columns: 1fr 1fr; gap: var(--space-xl); align-items: start;">
-                    <!-- LEFT COLUMN: Standards Configuration -->
                     <div class="card">
                         <div class="card-header">
-                            <h3>Interoperability Profiles</h3>
+                            <h3>What the EHR would show</h3>
                         </div>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label class="form-label">Primary Standard</label>
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <span class="badge badge-teal">HL7 FHIR R4 (Preferred)</span>
-                                    <span class="text-xs text-secondary">Release 4.0.1 Specification</span>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Legacy Messaging</label>
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <span class="badge badge-neutral">HL7 v2.5.1 (Alternative)</span>
-                                    <span class="text-xs text-secondary">ADT/MDM Ingestion</span>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Security &amp; Authorization Protocol</label>
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <span class="badge badge-primary">SMART on FHIR / OAuth 2.0</span>
-                                    <span class="text-xs text-secondary">Confidential Client Profile</span>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label" for="fhirBaseUrl">Configured FHIR Base URL</label>
-                                <input type="text" id="fhirBaseUrl" class="form-input" value="https://fhir.demo-hospital.local/r4" readonly style="background: var(--color-bg); font-family: var(--font-mono); font-size: 0.8rem;">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Bidirectional Data Synchronization</label>
-                                <p class="text-xs text-secondary">
-                                    Enables writing validated clinical analysis summaries back to the host EHR as <code>DocumentReference</code> FHIR resources.
-                                </p>
-                                <button type="button" class="btn btn-secondary btn-block" onclick="triggerEHRWriteback()">
-                                    <span>📤</span> Simulate Writeback of Analyzed Encounters
-                                </button>
-                            </div>
+                        <div class="card-body" id="ehrReadable">
+                            <p class="text-secondary text-sm">Choose a patient and a resource type, then send the request.</p>
                         </div>
                     </div>
-
-                    <!-- RIGHT COLUMN: FHIR Patient Resource Lookup Simulator -->
                     <div class="card">
                         <div class="card-header">
-                            <h3>Simulated Patient Resource Lookup</h3>
+                            <h3>API response</h3>
+                            <code class="text-xs" id="ehrRequestLine"></code>
                         </div>
                         <div class="card-body">
-                            <p class="text-xs text-secondary" style="margin-bottom: var(--space-md);">
-                                Query synthetic patient demographic payloads directly from the mock FHIR server:
-                            </p>
-
-                            <div style="display: flex; gap: var(--space-sm); margin-bottom: var(--space-md);">
-                                <input type="text" id="patientLookupId" class="form-input" placeholder="e.g. PT-2024-0891" value="PT-2024-0891" style="font-family: var(--font-mono);">
-                                <button type="button" id="btnLookupPatient" class="btn btn-teal">
-                                    Lookup FHIR
-                                </button>
-                            </div>
-
-                            <div id="fhirResourceContainer" class="hidden">
-                                <div class="form-label">Simulated FHIR R4 JSON Response:</div>
-                                <pre id="fhirJsonOutput" style="background: #1e293b; color: #38bdf8; padding: var(--space-md); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.75rem; max-height: 240px; overflow-y: auto;"></pre>
-                            </div>
+                            <pre id="fhirJsonOutput" style="background: #1e293b; color: #38bdf8; padding: var(--space-md); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.75rem; max-height: 420px; overflow: auto; margin: 0;">{}</pre>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Integration Audit Logs -->
-                <div class="card" style="margin-top: var(--space-xl);">
-                    <div class="card-header">
-                        <h3>EHR Integration Logs &amp; Retry Diagnostics</h3>
-                    </div>
-                    <div class="table-container" style="border: none;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Timestamp</th>
-                                    <th>Event Description</th>
-                                    <th>Status Flag</th>
-                                    <th>Diagnostic Details</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ehrLogsTableBody">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
                     </div>
                 </div>
             </main>

@@ -9,23 +9,21 @@ const Navigation = {
      * Navigation menu configurations per role according to SRS
      */
     menus: {
-        user: [
+        patient: [
             {
-                section: 'My Portal',
+                section: 'My Portal (final phase)',
                 items: [
-                    { label: 'Dashboard', url: 'user-dashboard.html', icon: '📊' },
-                    { label: 'Patient Intake Forms', url: 'user-dashboard.html#intake', icon: '📋' },
-                    { label: 'My Requests', url: 'user-dashboard.html#requests', icon: '📨' },
-                    { label: 'Appointment Requests', url: 'user-dashboard.html#appointments', icon: '📅' },
-                    { label: 'Notifications', url: 'user-dashboard.html#notifications', icon: '🔔' }
+                    { label: 'Overview', url: 'user-dashboard.html', icon: '📊' },
+                    { label: 'Book Appointment', url: 'user-dashboard.html#book', icon: '📅' },
+                    { label: 'My Appointments', url: 'user-dashboard.html#appointments', icon: '🗓️' },
+                    { label: 'My Records', url: 'user-dashboard.html#records', icon: '📋' }
                 ]
             },
             {
                 section: 'Account',
                 items: [
                     { label: 'My Profile', url: 'user-dashboard.html#profile', icon: '👤' },
-                    { label: 'Website Feedback', url: 'user-dashboard.html#feedback', icon: '💬' },
-                    { label: 'Help & Support', url: 'user-dashboard.html#help', icon: 'ℹ️' },
+                    { label: 'Help', url: 'user-dashboard.html#help', icon: 'ℹ️' },
                     { label: 'Logout', url: 'login.html', icon: '🚪', isLogout: true }
                 ]
             }
@@ -38,7 +36,8 @@ const Navigation = {
                     { label: 'Upload / New Analysis', url: 'upload-note.html', icon: '📤' },
                     { label: 'My Clinical Notes', url: 'notes.html', icon: '📋' },
                     { label: 'Analysis Workspace', url: 'analysis.html', icon: '🔬', badge: 'Active' },
-                    { label: 'Analysis History', url: 'history.html', icon: '🕒' }
+                    { label: 'Analysis History', url: 'history.html', icon: '🕒' },
+                    { label: 'Appointments', url: 'appointments.html', icon: '📅' }
                 ]
             },
             {
@@ -46,8 +45,8 @@ const Navigation = {
                 items: [
                     { label: 'Custom Reports', url: 'reports.html', icon: '📈' },
                     { label: 'Discussion Forum', url: 'forum.html', icon: '💬' },
-                    { label: 'EHR Integration', url: 'ehr-integration.html', icon: '🏥' },
-                    { label: 'Model Feedback', url: 'feedback.html', icon: '⭐' }
+                    { label: 'Mock EHR (simulated)', url: 'ehr-integration.html', icon: '🏥' },
+                    { label: 'Rate Analyses', url: 'feedback.html', icon: '⭐' }
                 ]
             },
             {
@@ -72,9 +71,8 @@ const Navigation = {
             {
                 section: 'Collaboration',
                 items: [
-                    { label: 'Clinical Reports (Limited)', url: 'reports.html', icon: '📈' },
                     { label: 'Discussion Forum', url: 'forum.html', icon: '💬' },
-                    { label: 'Submit Feedback', url: 'feedback.html', icon: '⭐' }
+                    { label: 'Rate Analyses', url: 'feedback.html', icon: '⭐' }
                 ]
             },
             {
@@ -93,14 +91,17 @@ const Navigation = {
                     { label: 'Admin Dashboard', url: 'admin-dashboard.html', icon: '🛡️' },
                     { label: 'User Management', url: 'users.html', icon: '👥' },
                     { label: 'Note Submissions', url: 'admin-submissions.html', icon: '📑' },
-                    { label: 'System Configuration', url: 'admin-settings.html', icon: '⚙️' }
+                    { label: 'Appointments', url: 'appointments.html', icon: '📅' },
+                    { label: 'System Settings', url: 'admin-settings.html', icon: '⚙️' }
                 ]
             },
             {
                 section: 'Analytics & Quality',
                 items: [
-                    { label: 'Feedback & Model Review', url: 'admin-feedback.html', icon: '🔬' },
+                    { label: 'Analytics & Feedback Review', url: 'admin-feedback.html', icon: '🔬' },
+                    { label: 'Reports', url: 'reports.html', icon: '📈' },
                     { label: 'Forum Moderation', url: 'admin-moderation.html', icon: '🛡️' },
+                    { label: 'Mock EHR (simulated)', url: 'ehr-integration.html', icon: '🏥' },
                     { label: 'Audit Logs', url: 'admin-audit-logs.html', icon: '📜' }
                 ]
             },
@@ -120,7 +121,7 @@ const Navigation = {
      */
     getDashboardForRole(role) {
         if (role === 'admin') return 'admin-dashboard.html';
-        if (role === 'user') return 'user-dashboard.html';
+        if (role === 'patient') return 'user-dashboard.html';
         return 'dashboard.html';
     },
 
@@ -129,10 +130,10 @@ const Navigation = {
      */
     getRoleDisplayName(role) {
         const names = {
-            user: 'User',
-            provider: 'Healthcare Provider',
-            staff: 'Clinical Staff',
-            admin: 'Administrator'
+            patient: 'Patient',
+            provider: 'Doctor',
+            staff: 'Nurse',
+            admin: 'Admin'
         };
         return names[role] || role;
     },
@@ -142,7 +143,7 @@ const Navigation = {
      */
     getDashboardTitle(role) {
         const titles = {
-            user: 'User Dashboard',
+            patient: 'Patient Portal',
             provider: 'Clinical Workspace Dashboard',
             staff: 'Clinical Workspace Dashboard',
             admin: 'System Administration'
@@ -161,10 +162,10 @@ const Navigation = {
         const user = Services.Auth.getCurrentUser();
         const menuSections = this.menus[role] || this.menus.provider;
 
-        let roleDisplay = 'Healthcare Provider';
-        if (role === 'user') roleDisplay = 'Regular User';
-        else if (role === 'staff') roleDisplay = 'Clinical Staff';
-        else if (role === 'admin') roleDisplay = 'System Administrator';
+        let roleDisplay = 'Doctor (healthcare provider)';
+        if (role === 'patient') roleDisplay = 'Patient';
+        else if (role === 'staff') roleDisplay = 'Nurse (clinical staff)';
+        else if (role === 'admin') roleDisplay = 'Admin';
 
         let navHtml = '';
         menuSections.forEach(section => {
@@ -172,7 +173,8 @@ const Navigation = {
             navHtml += `<div class="nav-section-title">${section.section}</div>`;
             section.items.forEach(item => {
                 // For hash-based links (user dashboard tabs), match by hash
-                let isActive = (item.url === activePage);
+                const curHash = window.location.hash;
+                let isActive = (item.url === activePage) && !(curHash && curHash !== '#overview' && item.url.indexOf('#') === -1 && menuSections.some(sec => sec.items.some(i => i.url === activePage + curHash)));
                 if (!isActive && item.url.includes('#')) {
                     const baseUrl = item.url.split('#')[0];
                     const hash = item.url.split('#')[1];
@@ -257,7 +259,7 @@ const Navigation = {
                             <polyline points="7 23 3 19 7 15"></polyline>
                             <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
                         </svg>
-                        Switch Role
+                        Demo: Switch Role
                     </button>
                     <div class="switch-role-dropdown" id="switchRoleDropdown">
                         ${isInDemoMode ? `
@@ -266,17 +268,18 @@ const Navigation = {
                             </button>
                             <div class="switch-role-divider"></div>
                         ` : ''}
-                        <button class="switch-role-option ${role === 'user' ? 'current' : ''}" data-role="user">
-                            <span>👤</span> User
+                        <div class="text-xs text-secondary" style="padding: 6px 12px;">Demo only: not part of the real system</div>
+                        <button class="switch-role-option ${role === 'patient' ? 'current' : ''}" data-role="patient">
+                            <span>👤</span> Patient
                         </button>
                         <button class="switch-role-option ${role === 'provider' ? 'current' : ''}" data-role="provider">
-                            <span>🩺</span> Healthcare Provider
+                            <span>🩺</span> Doctor
                         </button>
                         <button class="switch-role-option ${role === 'staff' ? 'current' : ''}" data-role="staff">
-                            <span>📋</span> Clinical Staff
+                            <span>📋</span> Nurse
                         </button>
                         <button class="switch-role-option ${role === 'admin' ? 'current' : ''}" data-role="admin">
-                            <span>🛡️</span> Administrator
+                            <span>🛡️</span> Admin
                         </button>
                     </div>
                 </div>
@@ -375,21 +378,32 @@ const Navigation = {
     },
 
     /**
-     * Attach session inactivity warning simulator (SRS §3.1.1: 15-minute timeout)
+     * Attach session inactivity warning simulator (FR-06: idle timeout, default 15 minutes)
      */
     initInactivityWarning() {
-        let timeoutTimer = setTimeout(() => {
-            Utils.showToast('Security Reminder: In production, session will terminate after 15 minutes of inactivity (SRS §3.1.1).', 'warning', 8000);
-        }, 5 * 60 * 1000);
+        // Reads the timeout from admin settings (FR-10). Warns 1 minute before, then logs out.
+        const cfg = (window.Services && Services.Admin) ? Services.Admin.getConfig() : {};
+        const minutes = cfg.sessionTimeout || 15;
+        const limitMs = minutes * 60 * 1000;
+        const warnMs = Math.max(limitMs - 60 * 1000, 30 * 1000);
+        let warnTimer, logoutTimer;
 
-        ['click', 'keydown', 'mousemove'].forEach(evt => {
-            window.addEventListener(evt, () => {
-                clearTimeout(timeoutTimer);
-                timeoutTimer = setTimeout(() => {
-                    Utils.showToast('Security Reminder: In production, session will terminate after 15 minutes of inactivity (SRS §3.1.1).', 'warning', 8000);
-                }, 5 * 60 * 1000);
-            }, { passive: true });
+        const reset = () => {
+            clearTimeout(warnTimer);
+            clearTimeout(logoutTimer);
+            warnTimer = setTimeout(() => {
+                Utils.showToast('You will be logged out in 1 minute because of inactivity (FR-06).', 'warning', 8000);
+            }, warnMs);
+            logoutTimer = setTimeout(() => {
+                Services.Auth.logout();
+                window.location.href = 'login.html?timeout=1';
+            }, limitMs);
+        };
+
+        ['click', 'keydown', 'mousemove', 'scroll'].forEach(evt => {
+            window.addEventListener(evt, reset, { passive: true });
         });
+        reset();
     }
 };
 

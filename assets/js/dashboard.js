@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Populate Welcome Header
     const welcomeEl = document.getElementById('userGreeting');
     if (welcomeEl && user) {
-        let roleBadge = '<span class="badge badge-primary">Healthcare Provider</span>';
-        if (role === 'staff') roleBadge = '<span class="badge badge-teal">Clinical Staff</span>';
+        let roleBadge = '<span class="badge badge-primary">Doctor</span>';
+        if (role === 'staff') roleBadge = '<span class="badge badge-teal">Nurse</span>';
         if (role === 'admin') roleBadge = '<span class="badge badge-warning">System Administrator</span>';
 
         welcomeEl.innerHTML = `Welcome back, <strong>${Utils.escapeHtml(user.name)}</strong> ${roleBadge}`;

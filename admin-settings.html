@@ -22,52 +22,75 @@
             <main class="page-content">
                 <div class="page-header">
                     <div class="page-header-left">
-                        <h1>System Parameter Configuration</h1>
-                        <p>Configure institutional ingestion quotas, session security timeouts, and model release targets.</p>
+                        <h1>System Settings</h1>
+                        <p>Upload limits, session timeout, alert thresholds and the OCR / ML switches (FR-10). Every save is written to the audit log (FR-12).</p>
                     </div>
                 </div>
 
                 <div class="card" style="max-width: 800px;">
                     <div class="card-header">
-                        <h3>Clinical System Settings (SRS §3.2 Defaults)</h3>
+                        <h3>System Settings (FR-10)</h3>
                     </div>
                     <div class="card-body">
                         <form id="systemConfigForm">
+                            <h4 style="margin-bottom: var(--space-sm);">Uploads</h4>
                             <div class="form-group">
-                                <label class="form-label" for="cfgMaxFileSize">Maximum Note File Upload Limit (MB)</label>
+                                <label class="form-label" for="cfgMaxFileSize">Maximum upload size (MB)</label>
                                 <input type="number" id="cfgMaxFileSize" class="form-input" min="1" max="100" required>
-                                <div class="form-hint">SRS Baseline: <strong>25 MB</strong> per clinical upload.</div>
+                                <div class="form-hint">Default: <strong>25 MB</strong> per file.</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cfgFileTypes">Allowed file types (comma separated)</label>
+                                <input type="text" id="cfgFileTypes" class="form-input" required>
+                                <div class="form-hint">Default: txt, docx, pdf, jpg, png.</div>
                             </div>
 
+                            <h4 style="margin: var(--space-lg) 0 var(--space-sm);">Security</h4>
                             <div class="form-group">
-                                <label class="form-label" for="cfgSessionTimeout">Clinical Inactivity Session Timeout (Minutes)</label>
+                                <label class="form-label" for="cfgSessionTimeout">Idle session timeout (minutes)</label>
                                 <input type="number" id="cfgSessionTimeout" class="form-input" min="5" max="60" required>
-                                <div class="form-hint">SRS Mandatory Security Rule: <strong>15 Minutes</strong> timeout.</div>
+                                <div class="form-hint">Default: <strong>15 minutes</strong> (FR-06).</div>
                             </div>
 
+                            <h4 style="margin: var(--space-lg) 0 var(--space-sm);">Analysis and alerts</h4>
                             <div class="form-group">
-                                <label class="form-label" for="cfgDataRetention">Historical Data &amp; Version Retention (Days)</label>
-                                <input type="number" id="cfgDataRetention" class="form-input" min="30" max="3650" required>
-                                <div class="form-hint">SRS Compliance Baseline: <strong>365 Days</strong> minimum retention.</div>
+                                <label class="form-check">
+                                    <input type="checkbox" id="cfgCriticalAlerts">
+                                    <span>Show critical alerts (allergies, critical findings) on the review page (FR-28)</span>
+                                </label>
                             </div>
-
                             <div class="form-group">
-                                <label class="form-label" for="cfgOcrThreshold">OCR Review Mandatory Threshold (%)</label>
+                                <label class="form-label" for="cfgLowConfidence">Low-confidence threshold (%)</label>
+                                <input type="number" id="cfgLowConfidence" class="form-input" min="10" max="99" required>
+                                <div class="form-hint">Extracted items below this confidence are marked for checking.</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cfgOcrThreshold">OCR review threshold (%)</label>
                                 <input type="number" id="cfgOcrThreshold" class="form-input" min="50" max="99" required>
-                                <div class="form-hint">Scanned notes scoring below <strong>80%</strong> automatically trigger a "Needs Review" state.</div>
+                                <div class="form-hint">Scanned notes below this OCR confidence are marked "Needs review" (FR-16). Default 80%.</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-check">
+                                    <input type="checkbox" id="cfgOcrEnabled">
+                                    <span>OCR for scanned PDFs and images (simulated in this prototype)</span>
+                                </label>
                             </div>
 
+                            <h4 style="margin: var(--space-lg) 0 var(--space-sm);">Optional ML service (scispaCy)</h4>
                             <div class="form-group">
-                                <label class="form-label" for="cfgNlpModel">Production NLP Pipeline Release</label>
-                                <select id="cfgNlpModel" class="form-select">
-                                    <option value="CNAS-NLP-v2.1-demo">CNAS-NLP-v2.1-demo (Active — Enhanced Negation &amp; Family Scoping)</option>
-                                    <option value="CNAS-NLP-v2.0-demo">CNAS-NLP-v2.0-demo (Previous Stable Release)</option>
-                                    <option value="CNAS-NLP-v1.5-demo">CNAS-NLP-v1.5-demo (Initial Academic Release)</option>
-                                </select>
+                                <label class="form-check">
+                                    <input type="checkbox" id="cfgMlEnabled">
+                                    <span>Use the ML service when it is reachable (falls back to the rule-based analyser)</span>
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cfgMlUrl">ML service URL</label>
+                                <input type="text" id="cfgMlUrl" class="form-input">
+                                <div class="form-hint">Not connected in the prototype. In the PHP version this is the local Python service address.</div>
                             </div>
 
                             <button type="submit" class="btn btn-teal btn-lg" style="margin-top: var(--space-md);">
-                                Save System Configuration
+                                Save Settings
                             </button>
                         </form>
                     </div>

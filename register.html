@@ -23,81 +23,74 @@
 
             <form id="registerForm" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="regFullName">Full Name <span class="required">*</span></label>
-                    <input type="text" id="regFullName" class="form-input" placeholder="e.g. Dr. Jane Doe" required>
+                    <label class="form-label" for="regRole">I am signing up as <span class="required">*</span></label>
+                    <select id="regRole" class="form-select" required>
+                        <option value="provider">🩺 Doctor (healthcare provider)</option>
+                        <option value="staff">📋 Nurse (clinical staff)</option>
+                        <option value="admin">🛡️ Admin</option>
+                        <option value="patient">👤 Patient</option>
+                    </select>
+                    <div class="form-hint" id="roleHint">Doctor, Nurse and Admin accounts are activated by an administrator after you verify your email (FR-03).</div>
                 </div>
-
                 <div class="form-group">
-                    <label class="form-label" for="regUsername">Username <span class="required">*</span></label>
-                    <input type="text" id="regUsername" class="form-input" placeholder="e.g. jane.doe" required>
+                    <label class="form-label" for="regFullName">Full Name <span class="required">*</span></label>
+                    <input type="text" id="regFullName" class="form-input" placeholder="e.g. Jane Doe" required>
                 </div>
-
                 <div class="form-group">
                     <label class="form-label" for="regEmail">Email Address <span class="required">*</span></label>
                     <input type="email" id="regEmail" class="form-input" placeholder="jane.doe@hospital.demo" required>
-                    <div class="form-hint">A simulated 24-hour verification link will be issued.</div>
+                    <div class="form-hint">A verification link valid for 24 hours is sent to this address (simulated in this prototype).</div>
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="regRole">Select Role <span class="required">*</span></label>
-                    <select id="regRole" class="form-select" required>
-                        <option value="user">👤 User</option>
-                        <option value="provider">🩺 Healthcare Provider</option>
-                        <option value="staff">📋 Clinical Staff</option>
-                    </select>
+                <div id="staffFields">
+                    <div class="form-group">
+                        <label class="form-label" for="regDepartment">Specialty / Department (optional)</label>
+                        <input type="text" id="regDepartment" class="form-input" placeholder="e.g. Internal Medicine, Cardiology">
+                        <div class="form-hint">Patients use the specialty to choose a doctor when booking.</div>
+                    </div>
                 </div>
-
-                <div id="licenseContainer" class="license-field-group hidden">
-                    <label class="form-label" for="regLicense">Medical License ID <span class="required">*</span></label>
-                    <input type="text" id="regLicense" class="form-input" placeholder="e.g. MD-2025-XXXXX">
-                    <div class="form-hint">Healthcare Provider accounts remain in 'Pending' state until administrator verification.</div>
+                <div id="patientFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="regPhone">Phone <span class="required">*</span></label>
+                        <input type="tel" id="regPhone" class="form-input" placeholder="e.g. 01012345678">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="regNationalId">National ID <span class="required">*</span></label>
+                        <input type="text" id="regNationalId" class="form-input" inputmode="numeric" maxlength="14" placeholder="14 digits">
+                        <div class="form-hint">Shown on your national ID card. The clinic checks it in person before linking your records (FR-47).</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="regDob">Date of Birth <span class="required">*</span></label>
+                        <input type="date" id="regDob" class="form-input">
+                    </div>
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="regDepartment">Clinical Department</label>
-                    <input type="text" id="regDepartment" class="form-input" placeholder="e.g. Internal Medicine, Cardiology, Emergency">
-                </div>
-
                 <div class="form-group">
                     <label class="form-label" for="regPassword">Password <span class="required">*</span></label>
                     <div class="password-wrapper">
-                        <input type="password" id="regPassword" class="form-input" placeholder="Minimum 9 characters" required autocomplete="new-password">
+                        <input type="password" id="regPassword" class="form-input" placeholder="At least 8 characters" required autocomplete="new-password">
                         <button type="button" id="toggleRegPassword" class="password-toggle" aria-label="Toggle password visibility">👁️</button>
                     </div>
-
                     <div class="password-strength">
                         <div id="strengthBar" class="password-strength-bar weak"></div>
                     </div>
-
                     <div class="password-requirements">
-                        <div id="reqLength" class="password-req-item"><span>•</span> Minimum 9 characters long</div>
-                        <div id="reqUpper" class="password-req-item"><span>•</span> At least one uppercase letter (A-Z)</div>
-                        <div id="reqNumber" class="password-req-item"><span>•</span> At least one numeric digit (0-9)</div>
+                        <div id="reqLength" class="password-req-item"><span>•</span> At least 8 characters</div>
+                        <div id="reqLetter" class="password-req-item"><span>•</span> At least one letter</div>
+                        <div id="reqNumber" class="password-req-item"><span>•</span> At least one digit (0-9)</div>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label class="form-label" for="regConfirmPassword">Confirm Password <span class="required">*</span></label>
                     <input type="password" id="regConfirmPassword" class="form-input" placeholder="Re-type password" required autocomplete="new-password">
                 </div>
-
                 <button type="submit" class="btn btn-teal btn-block btn-lg" style="margin-top: var(--space-md);">
                     Create Account
                 </button>
             </form>
-
             <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
                 Already have an account? <a href="login.html"><strong>Login</strong></a>
             </div>
-
-            <div style="text-align: center; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px dashed var(--color-border);">
-                <a href="admin-registration.html" class="btn btn-secondary btn-sm" style="font-size: var(--font-size-xs); color: var(--color-text-secondary);">
-                    🛡️ Register as Administrator
-                </a>
-            </div>
         </div>
     </div>
-
     <script src="assets/js/mock-data.js"></script>
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/services.js"></script>

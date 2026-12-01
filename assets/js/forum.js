@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     </div>
                                 </div>
                                 <div style="display: flex; gap: 6px;">
-                                    ${isMyPost ? `<button type="button" class="btn btn-sm btn-ghost" onclick="editPostDemo('${post.id}')" title="15-minute editing window active (SRS §3.2)">✏️ Edit</button>` : ''}
+                                    ${isMyPost ? `<button type="button" class="btn btn-sm btn-ghost" onclick="editPostDemo('${post.id}')" title="Edit your own post (FR-42)">✏️ Edit</button>` : ''}
                                     <button type="button" class="btn btn-sm btn-ghost text-error" onclick="reportPostDemo('${post.id}')" title="Report for moderation">🚩 Report</button>
                                 </div>
                             </div>
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.editPostDemo = (postId) => {
-        alert('SRS §3.2 Feature: Post editing is permitted within a 15-minute window following initial publication.');
+        alert('FR-42: you can edit or delete your own posts. Editing is not built in this prototype yet.');
     };
 
     if (searchInput) searchInput.addEventListener('input', renderThreads);

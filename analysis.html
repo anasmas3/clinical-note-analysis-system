@@ -21,10 +21,10 @@
             <header class="topbar" id="topbar"></header>
 
             <main class="page-content" style="max-width: 100%;">
-                <!-- Mandatory AI Clinician Warning Banner (SRS §3.2 requirement) -->
+                <!-- Mandatory AI Clinician Warning Banner (NFR-28) -->
                 <div class="mandatory-ai-banner">
                     <span>⚠️ <strong>DEMO ANALYSIS — AI-GENERATED OR SIMULATED RESULTS — REQUIRES CLINICIAN REVIEW.</strong> All extractions must be verified prior to clinical action.</span>
-                    <span class="text-xs" style="color: #cbd5e0;" id="analysisModelBadge">CNAS-NLP-v2.1-demo</span>
+                    <span class="text-xs" style="color: #cbd5e0;" id="analysisModelBadge">Rule-based demo</span>
                 </div>
 
                 <!-- Workspace Top Controls Bar -->
@@ -61,7 +61,7 @@
                     <p class="text-secondary text-sm" id="nlpPipelineStep">Tokenizing unstructured clinical text...</p>
                 </div>
 
-                <!-- Main Split-Panel Workspace (SRS §3.2) -->
+                <!-- Main Split-Panel Workspace (FR-30) -->
                 <div id="analysisResultsContainer" class="workspace-container">
                     <!-- LEFT PANEL: Original Clinical Note Text & Highlighting -->
                     <div class="workspace-panel">
@@ -94,7 +94,7 @@
                             </div>
                         </div>
                         <div class="workspace-panel-body">
-                            <!-- Prominent Critical Information Alerts Box (SRS §3.2) -->
+                            <!-- Prominent Critical Information Alerts Box (FR-28) -->
                             <div id="criticalAlertsContainer" class="critical-alerts-box hidden">
                                 <!-- Dynamic critical alerts rendered here -->
                             </div>

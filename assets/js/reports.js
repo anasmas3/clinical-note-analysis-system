@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const roleNotice = document.getElementById('reportRoleNotice');
     if (roleNotice && role === 'staff') {
         roleNotice.classList.remove('hidden');
-        roleNotice.innerHTML = `<span>ℹ️ <strong>Clinical Staff View:</strong> Operational departmental summaries are enabled; individualized physician performance metrics require Healthcare Provider authorization.</span>`;
+        roleNotice.innerHTML = `<span>ℹ️ <strong>Nurse view:</strong> department summaries only; per-doctor figures are shown to Doctors and Admins.</span>`;
     }
 
     // Generate Preview Trigger
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         Utils.showToast('Report exported as CSV successfully!', 'success');
     };
 
-    // Simulated PDF / DOCX export messages (SRS §3.2 requirement)
+    // Simulated PDF / DOCX export messages (FR-36)
     window.simulateExport = (format) => {
         Utils.showToast(`Simulated Export: ${format.toUpperCase()} generation requires Phase 2 backend template rendering service.`, 'warning', 4500);
     };

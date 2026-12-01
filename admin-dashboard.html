@@ -139,7 +139,7 @@
                                     </div>
                                     <div>
                                         <span class="text-secondary">Active Extraction Engine:</span>
-                                        <span class="badge badge-teal">CNAS-NLP-v2.1-demo</span>
+                                        <span class="badge badge-teal">Rule-based (Phase 1 demo)</span>
                                     </div>
                                 </div>
                             </div>
@@ -148,21 +148,15 @@
 
                     <!-- RIGHT: Quick Actions & Pending Approvals -->
                     <div>
-                        <!-- Pending Provider Approvals Alert -->
+                        <!-- Pending Account Approvals Alert -->
                         <div class="card mb-lg" style="border-top: 3px solid var(--color-warning);">
                             <div class="card-header">
-                                <h3>Pending Provider Credentials</h3>
+                                <h3>Pending Account Approvals</h3>
                             </div>
                             <div class="card-body" style="padding: var(--space-md);">
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <div>
-                                        <strong>Dr. Michael Torres</strong>
-                                        <div class="text-xs text-secondary">Lic: <code>MD-2022-33201</code></div>
-                                    </div>
-                                    <a href="users.html" class="btn btn-sm btn-success">Review</a>
-                                </div>
+                                <div id="pendingApprovalsList"></div>
                                 <p class="text-xs text-secondary" style="margin-bottom: 0;">
-                                    Healthcare providers require administrator license confirmation before activating note extraction privileges (SRS §3.1.1).
+                                    Doctor, Nurse and Admin sign-ups need admin approval after email verification (FR-03).
                                 </p>
                             </div>
                         </div>
@@ -177,7 +171,7 @@
                                     <span>📑</span> Note Submissions (Metadata View)
                                 </a>
                                 <a href="admin-feedback.html" class="btn btn-secondary btn-block text-left" style="justify-content: flex-start;">
-                                    <span>🔬</span> Model Review &amp; Rollback
+                                    <span>🔬</span> Analytics &amp; Feedback Review
                                 </a>
                                 <a href="admin-moderation.html" class="btn btn-secondary btn-block text-left" style="justify-content: flex-start;">
                                     <span>🛡️</span> Forum Moderation Queue

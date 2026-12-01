@@ -16,30 +16,27 @@
             <div class="auth-header">
                 <a href="index.html" class="logo-badge" title="Return to Home">CN</a>
                 <h1>Verify Your Email</h1>
-                <p class="text-secondary text-small">A simulated verification message was sent to your registered institutional address.</p>
+                <p class="text-secondary text-small" id="verifyIntro">We sent a verification link to your email address.</p>
             </div>
-
             <div style="font-size: 3.5rem; margin-bottom: var(--space-md);">✉️</div>
-
+            <div class="alert alert-warning" style="text-align: left;">
+                <span class="alert-icon">🧪</span>
+                <div class="alert-content">
+                    <div class="alert-title">Simulated email (prototype)</div>
+                    <p style="margin-bottom: 0;">This prototype does not send real emails. The button below plays the role of the link in the email.</p>
+                </div>
+            </div>
             <div class="alert alert-info" style="text-align: left;">
                 <span class="alert-icon">⏱️</span>
                 <div class="alert-content">
-                    <div class="alert-title">SRS §3.1.1 — 24-Hour Token Expiration</div>
-                    <p style="margin-bottom: 0;">Verification links expire automatically after 24 hours. Accounts must be confirmed prior to initiating clinical note analysis.</p>
+                    <div class="alert-title">FR-02: link valid for 24 hours</div>
+                    <p style="margin-bottom: 0;">You cannot log in until your email address is verified.</p>
                 </div>
             </div>
-
-            <div id="pendingProviderBox" class="alert alert-warning hidden" style="text-align: left;">
-                <span class="alert-icon">🩺</span>
-                <div class="alert-content">
-                    <div class="alert-title">Healthcare Provider Approval Required</div>
-                    <p style="margin-bottom: 0;">Your medical license credentials have been submitted for administrator review. An administrator will verify your license ID in the User Management queue.</p>
-                </div>
-            </div>
-
+            <div id="resultBox" class="alert hidden" style="text-align: left;"></div>
             <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-xl);">
-                <button class="btn btn-primary btn-block" onclick="simulateVerification()">
-                    Simulate Clicking Verification Link
+                <button class="btn btn-primary btn-block" id="verifyBtn" onclick="simulateVerification()">
+                    Open the verification link (simulated)
                 </button>
                 <button class="btn btn-secondary btn-block" onclick="resendEmail()">
                     Resend Verification Email
@@ -48,23 +45,36 @@
             </div>
         </div>
     </div>
-
+    <script src="assets/js/mock-data.js"></script>
     <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
-        if (params.get('pending') === 'true') {
-            document.getElementById('pendingProviderBox').classList.remove('hidden');
+        const userId = params.get('user');
+        const resultBox = document.getElementById('resultBox');
+        if (!userId) {
+            document.getElementById('verifyIntro').textContent = 'Open the link from your verification email to confirm your address.';
+            document.getElementById('verifyBtn').disabled = true;
         }
-
         function simulateVerification() {
-            Utils.showToast('Email verified successfully! Demonstration account is now active.', 'success');
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 1200);
+            const r = Services.Auth.verifyEmail(userId);
+            resultBox.classList.remove('hidden');
+            if (!r.success) {
+                resultBox.className = 'alert alert-error';
+                resultBox.textContent = r.message;
+                return;
+            }
+            if (r.status === 'pending') {
+                resultBox.className = 'alert alert-warning';
+                resultBox.textContent = 'Email verified. Your account now waits for administrator approval (FR-03). You can log in once it is approved.';
+            } else {
+                resultBox.className = 'alert alert-success';
+                resultBox.textContent = r.alreadyVerified ? r.message : 'Email verified. You can now log in.';
+                setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+            }
         }
-
         function resendEmail() {
-            Utils.showToast('New simulated 24-hour verification token dispatched to email address.', 'info');
+            Utils.showToast('A new verification link was sent (simulated). It is valid for 24 hours.', 'info');
         }
     </script>
 </body>

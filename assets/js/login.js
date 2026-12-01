@@ -11,6 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const togglePasswordBtn = document.getElementById('togglePassword');
     const loginError = document.getElementById('loginError');
 
+    if (new URLSearchParams(window.location.search).get('timeout') === '1') {
+        Utils.showToast('You were logged out after a period of inactivity (FR-06).', 'info', 6000);
+    }
+
     if (togglePasswordBtn && passwordInput) {
         togglePasswordBtn.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
@@ -49,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     if (result.user.role === 'admin') {
                         window.location.href = 'admin-dashboard.html';
-                    } else if (result.user.role === 'user') {
+                    } else if (result.user.role === 'patient') {
                         window.location.href = 'user-dashboard.html';
                     } else {
                         window.location.href = 'dashboard.html';
@@ -58,6 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 loginError.textContent = result.message;
                 loginError.classList.remove('hidden');
+                if (result.needsVerification) {
+                    const link = document.createElement('a');
+                    link.href = 'verify-email.html?user=' + encodeURIComponent(result.userId);
+                    link.textContent = ' Open verification page (simulated email)';
+                    loginError.appendChild(link);
+                }
                 if (result.locked) {
                     usernameInput.disabled = true;
                     passwordInput.disabled = true;

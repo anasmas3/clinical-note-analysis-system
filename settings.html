@@ -33,7 +33,7 @@
                         <!-- Profile Card -->
                         <div class="card mb-lg">
                             <div class="card-header">
-                                <h3>Clinician Profile</h3>
+                                <h3>My Profile</h3>
                             </div>
                             <div class="card-body">
                                 <div style="display: flex; gap: var(--space-md); align-items: center; margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border-light); padding-bottom: var(--space-md);">
@@ -54,8 +54,8 @@
                                         <strong id="profileDept">Internal Medicine</strong>
                                     </div>
                                     <div>
-                                        <span class="text-secondary text-xs">Professional License:</span><br>
-                                        <code id="profileLicense">MD-2024-78901</code>
+                                        <span class="text-secondary text-xs">Department:</span><br>
+                                        <strong id="profileLicense">—</strong>
                                     </div>
                                     <div>
                                         <span class="text-secondary text-xs">Two-Factor Authentication:</span><br>
@@ -65,13 +65,13 @@
                             </div>
                         </div>
 
-                        <!-- Workstation Session Security Information (SRS §3.1.1) -->
+                        <!-- Workstation Session Security Information (FR-06) -->
                         <div class="card">
                             <div class="card-header">
                                 <h3>Session Security Policy</h3>
                             </div>
                             <div class="card-body text-xs text-secondary" style="line-height: 1.6;">
-                                <p><strong>Inactivity Timeout:</strong> Workstation automatically locks after <strong>15 minutes</strong> of inactivity to safeguard patient privacy (SRS §3.1.1).</p>
+                                <p><strong>Inactivity Timeout:</strong> Workstation automatically locks after <strong>15 minutes</strong> of inactivity to safeguard patient privacy (FR-06).</p>
                                 <p><strong>Lockout Safeguard:</strong> Five consecutive failed authentication attempts enforce a <strong>15-minute cooldown</strong>.</p>
                                 <p style="margin-bottom: 0;"><strong>Data Retention:</strong> Encounter revisions and NLP extraction metadata are preserved for <strong>365 days</strong>.</p>
                             </div>
@@ -123,8 +123,8 @@
                                         <input type="password" id="currentPassInput" class="form-input" placeholder="••••••••••••" required>
                                     </div>
                                     <div class="form-group">
-                                        <label class="form-label" for="newPassInput">New Password (12+ characters)</label>
-                                        <input type="password" id="newPassInput" class="form-input" placeholder="Minimum 12 characters" required>
+                                        <label class="form-label" for="newPassInput">New Password (8+ characters, letters and digits)</label>
+                                        <input type="password" id="newPassInput" class="form-input" placeholder="Minimum 8 characters" required>
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label" for="confirmNewPassInput">Confirm New Password</label>

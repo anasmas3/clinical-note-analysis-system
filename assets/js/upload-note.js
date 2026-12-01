@@ -16,10 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const uploadProgressFill = document.getElementById('uploadProgressFill');
     const uploadStatusText = document.getElementById('uploadStatusText');
 
-    // System constraints (SRS §3.2)
-    const MAX_FILE_SIZE_MB = 25;
-    const MAX_FILES_COUNT = 50;
-    const ALLOWED_EXTENSIONS = ['txt', 'docx', 'pdf', 'jpg', 'png'];
+    // System constraints (FR-15, FR-10 settings)
+    const CFG = Services.Admin.getConfig();
+    const MAX_FILE_SIZE_MB = CFG.maxFileSize || 25;
+    const MAX_FILES_COUNT = CFG.maxBulkUpload || 50;
+    const ALLOWED_EXTENSIONS = CFG.acceptedFileTypes || ['txt', 'docx', 'pdf', 'jpg', 'png'];
+    const OCR_THRESHOLD = CFG.ocrReviewThreshold || 80;
 
     let stagedFiles = [];
 
@@ -53,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleIncomingFiles(files) {
         if (stagedFiles.length + files.length > MAX_FILES_COUNT) {
-            Utils.showToast(`Bulk upload limit exceeded: maximum ${MAX_FILES_COUNT} files allowed (SRS §3.2).`, 'error');
+            Utils.showToast(`Bulk upload limit exceeded: maximum ${MAX_FILES_COUNT} files allowed (FR-15).`, 'error');
             return;
         }
 
@@ -116,8 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedFilesList.innerHTML = stagedFiles.map((item, index) => {
             let ocrBadge = '';
             if (item.ocrConfidence !== null) {
-                if (item.ocrConfidence < 80) {
-                    ocrBadge = `<span class="badge badge-warning" title="OCR confidence below 80% — Requires Clinician Verification (SRS §3.2)">OCR Review Needed (${item.ocrConfidence}%)</span>`;
+                if (item.ocrConfidence < OCR_THRESHOLD) {
+                    ocrBadge = `<span class="badge badge-warning" title="OCR confidence below ${OCR_THRESHOLD}% — Requires Clinician Verification (FR-16)">OCR Review Needed (${item.ocrConfidence}%)</span>`;
                 } else {
                     ocrBadge = `<span class="badge badge-success">OCR Good (${item.ocrConfidence}%)</span>`;
                 }

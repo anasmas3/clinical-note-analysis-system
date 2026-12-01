@@ -143,19 +143,20 @@ const Utils = {
     },
 
     /**
-     * Check password complexity requirements (min 9 chars, uppercase, number)
+     * Check password rule from SRS FR-01: at least 8 characters, with letters and digits
      */
     evaluatePasswordStrength(password) {
         const result = {
-            length: password.length >= 9,
-            hasUpper: /[A-Z]/.test(password),
+            length: password.length >= 8,
+            hasLetter: /[A-Za-z]/.test(password),
             hasNumber: /[0-9]/.test(password),
             score: 0,
             status: 'weak'
         };
+        result.valid = result.length && result.hasLetter && result.hasNumber;
 
         if (result.length) result.score += 2;
-        if (result.hasUpper) result.score += 1;
+        if (result.hasLetter) result.score += 1;
         if (result.hasNumber) result.score += 1;
 
         if (result.score >= 4 && result.length) {
@@ -181,6 +182,11 @@ const Utils = {
             'uploaded': { text: 'Uploaded', cls: 'badge-primary' },
             'failed': { text: 'Failed', cls: 'badge-error' },
             'pending': { text: 'Pending Approval', cls: 'badge-warning' },
+            'pending_email': { text: 'Email Not Verified', cls: 'badge-neutral' },
+            'confirmed': { text: 'Confirmed', cls: 'badge-success' },
+            'cancelled': { text: 'Cancelled', cls: 'badge-neutral' },
+            'completed': { text: 'Completed', cls: 'badge-teal' },
+            'no_show': { text: 'No-show', cls: 'badge-error' },
             'active': { text: 'Active', cls: 'badge-success' },
             'suspended': { text: 'Suspended', cls: 'badge-error' },
             'archived': { text: 'Archived', cls: 'badge-neutral' },

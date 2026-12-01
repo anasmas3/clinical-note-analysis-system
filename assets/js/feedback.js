@@ -1,6 +1,6 @@
 /* ===========================================
    CNAS - User Feedback Controller
-   1-5 star ratings, usefulness evaluation,
+   Accuracy and usefulness ratings 1-5 (FR-34),
    entity correction recording, and feedback history.
    =========================================== */
 
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         existingFeedbackList.innerHTML = feedbacks.map(fb => {
-            const starsText = '⭐'.repeat(fb.rating);
+            const starsText = '⭐'.repeat(Math.max(0, Math.min(5, fb.rating)));
             return `
                 <div class="card mb-sm" style="border-left: 3px solid var(--color-teal);">
                     <div class="card-body" style="padding: var(--space-md);">
@@ -76,9 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="badge badge-neutral text-xs">${Utils.formatDate(fb.submittedDate)}</span>
                         </div>
                         <div class="text-xs text-secondary mb-xs">
-                            Encounter: <code>${fb.noteId}</code> • Usefulness: <strong>${fb.usefulness}</strong> • Model: <code>${fb.modelVersion}</code>
+                            Note: <code>${fb.noteId}</code> • Accuracy: <strong>${fb.rating}/5</strong> • Usefulness: <strong>${Utils.escapeHtml(String(fb.usefulness))}/5</strong>
                         </div>
-                        <p style="font-size: 0.85rem; margin-bottom: 0;">"${Utils.escapeHtml(fb.comment)}"</p>
+                        ${fb.comment ? `<p style="font-size: 0.85rem; margin-bottom: 0;">"${Utils.escapeHtml(fb.comment)}"</p>` : ''}
                     </div>
                 </div>
             `;
@@ -91,16 +91,17 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
 
             const noteId = noteSelect.value;
-            const usefulness = document.querySelector('input[name="usefulness"]:checked').value;
+            const usefulness = document.getElementById('usefulnessSelect').value;
             const comment = document.getElementById('feedbackComment').value.trim();
             const correctedEntity = document.getElementById('feedbackCorrection').value.trim();
 
             const corrections = [];
             if (correctedEntity) {
                 corrections.push({
-                    originalValue: 'Custom Correction',
+                    originalValue: '(reported)',
                     correctedValue: correctedEntity,
-                    action: 'suggested'
+                    category: document.getElementById('feedbackCategory').value,
+                    action: 'missed'
                 });
             }
 
@@ -117,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateStarDisplay(5);
             currentRating = 5;
 
-            Utils.showToast('Validation feedback recorded in academic demonstration database!', 'success');
+            Utils.showToast('Rating saved. Thank you.', 'success');
             renderFeedbackHistory();
         });
     }

@@ -1,555 +1,184 @@
 /* ===========================================
-   CNAS - User Dashboard Controller
-   Full-featured dashboard for the Regular User role.
-   Manages intake forms, requests, appointments,
-   notifications, profile, and website feedback.
+   CNAS - Patient Portal (final phase, FR-46 to FR-54)
+   Tabs: Overview, Book, My Appointments, My Records, Profile, Help.
+   Uses Services.Appointments and Services.PatientRecords (simulated in the browser).
    =========================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const user = Services.Auth.getCurrentUser();
-    if (!user) return;
+    const session = Services.Auth.getCurrentUser();
+    if (!session) return;
+    // Always read the latest copy (the admin may have linked the account since login)
+    const me = () => Services.Admin.getUsers().find(u => u.id === session.id) || session;
+    const esc = Utils.escapeHtml;
 
-    // ============================================
-    // STATE — stored in sessionStorage for demo
-    // ============================================
-    const stateKey = 'CNAS_userDashboard';
-    const loadState = () => {
-        try { return JSON.parse(sessionStorage.getItem(stateKey)) || getDefaultState(); }
-        catch { return getDefaultState(); }
-    };
-    const saveState = () => sessionStorage.setItem(stateKey, JSON.stringify(state));
+    document.getElementById('userGreeting').textContent = `Welcome, ${me().name}.`;
+    document.getElementById('headerAvatar').textContent = (me().avatar || me().name.split(' ').map(p => p[0]).join('').slice(0, 2)).toUpperCase();
 
-    function getDefaultState() {
-        return {
-            intakeForms: [
-                { id: 'IF-001', reason: 'Annual physical checkup', symptoms: 'Occasional headaches, mild fatigue', medications: 'Multivitamin daily', allergies: 'None known', history: 'No significant history', notes: '', date: '2025-01-10T09:00:00', status: 'Reviewed' },
-                { id: 'IF-002', reason: 'Follow-up after blood work', symptoms: 'No new symptoms', medications: 'Vitamin D supplement', allergies: 'Penicillin', history: 'Previous blood work showed low Vitamin D', notes: 'Requesting copy of results', date: '2025-01-13T14:30:00', status: 'Pending Review' }
-            ],
-            requests: [
-                { id: 'REQ-001', type: 'follow-up', subject: 'Follow-up on blood test results', description: 'I would like to discuss my recent lab results with my physician.', date: '2025-01-12T10:00:00', status: 'Completed' },
-                { id: 'REQ-002', type: 'clarification', subject: 'Medication dosage clarification', description: 'I need clarification on the dosage instructions for my new prescription.', date: '2025-01-13T11:30:00', status: 'In Review' },
-                { id: 'REQ-003', type: 'inquiry', subject: 'Portal access for family member', description: 'Is it possible to grant portal access to a family member?', date: '2025-01-14T08:15:00', status: 'Pending' }
-            ],
-            appointments: [
-                { id: 'APT-001', date: '2025-02-01', department: 'Internal Medicine', message: 'Annual physical examination', status: 'Confirmed', submittedDate: '2025-01-10T09:00:00' },
-                { id: 'APT-002', date: '2025-02-15', department: 'General / Primary Care', message: 'Follow-up for lab results', status: 'Pending', submittedDate: '2025-01-13T14:00:00' }
-            ],
-            notifications: [
-                { id: 'N-001', icon: '✅', text: 'Your intake form IF-001 has been reviewed.', time: '2025-01-14T09:00:00', read: false, type: 'success' },
-                { id: 'N-002', icon: '📋', text: 'Intake form IF-002 submitted successfully.', time: '2025-01-13T14:30:00', read: false, type: 'info' },
-                { id: 'N-003', icon: '📨', text: 'Your follow-up request REQ-001 has been completed.', time: '2025-01-13T10:00:00', read: false, type: 'success' },
-                { id: 'N-004', icon: '📅', text: 'Appointment request APT-001 confirmed for Feb 1, 2025.', time: '2025-01-12T16:00:00', read: true, type: 'info' },
-                { id: 'N-005', icon: '🔔', text: 'Request REQ-002 status updated to: In Review.', time: '2025-01-14T07:00:00', read: false, type: 'warning' },
-                { id: 'N-006', icon: '📢', text: 'System maintenance scheduled for Saturday 2:00 AM – 4:00 AM.', time: '2025-01-11T08:00:00', read: true, type: 'info' }
-            ],
-            feedbacks: [],
-            nextId: { intake: 3, request: 4, appointment: 3, feedback: 1 }
-        };
-    }
-
-    let state = loadState();
-
-    // ============================================
-    // WELCOME GREETING
-    // ============================================
-    const greeting = document.getElementById('userGreeting');
-    if (greeting) {
-        const h = new Date().getHours();
-        const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-        greeting.textContent = `${g}, ${user.name}! Welcome to your CNAS Portal.`;
-    }
-    const headerAvatar = document.getElementById('headerAvatar');
-    if (headerAvatar) headerAvatar.textContent = user.avatar || 'U';
-
-    // ============================================
-    // TAB NAVIGATION
-    // ============================================
-    const tabs = document.querySelectorAll('.ud-tab');
-    const panels = document.querySelectorAll('.ud-panel');
-
-    function switchTab(tabName) {
-        tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-        panels.forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
-        // Update sidebar active link
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const href = link.getAttribute('href') || '';
-            if (href.includes('#')) {
-                link.classList.toggle('active', href.endsWith('#' + tabName));
-            }
+    // ---------- Tabs (follow the #hash so sidebar links work) ----------
+    const TABS = ['overview', 'book', 'appointments', 'records', 'profile', 'help'];
+    function showTab(name) {
+        if (!TABS.includes(name)) name = 'overview';
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
+        if (name === 'overview') renderOverview();
+        if (name === 'appointments') renderAppointments();
+        if (name === 'records') renderRecords();
+        if (name === 'profile') renderProfile();
+        // keep the sidebar highlight in sync with the tab
+        document.querySelectorAll('.sidebar .nav-link').forEach(a => {
+            const href = a.getAttribute('href') || '';
+            const tab = href.includes('#') ? href.split('#')[1] : (href === 'user-dashboard.html' ? 'overview' : null);
+            if (tab) a.classList.toggle('active', tab === name);
         });
     }
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+        history.replaceState(null, '', '#' + t.dataset.tab);
+        showTab(t.dataset.tab);
+    }));
+    window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => switchTab(tab.dataset.tab));
-    });
+    const fmtAppt = (a) => `${Utils.formatDate(a.date + 'T00:00:00')} at ${a.time}`;
+    const isUpcoming = (a) => a.status === 'confirmed' && new Date(`${a.date}T${a.time}:00`) > new Date();
 
-    // Quick action buttons
-    document.querySelectorAll('.ud-quick-action').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Handle hash navigation from sidebar
-    if (window.location.hash) {
-        const hashTab = window.location.hash.substring(1);
-        if (document.getElementById(`panel-${hashTab}`)) {
-            switchTab(hashTab);
-        }
-    }
-    window.addEventListener('hashchange', () => {
-        const hashTab = window.location.hash.substring(1);
-        if (document.getElementById(`panel-${hashTab}`)) {
-            switchTab(hashTab);
-        }
-    });
-
-    // ============================================
-    // UPDATE STAT CARDS
-    // ============================================
-    function updateStats() {
-        setEl('statIntakeForms', state.intakeForms.length);
-        setEl('statRequests', state.requests.filter(r => r.status !== 'Completed').length);
-        setEl('statNotifications', state.notifications.filter(n => !n.read).length);
-        setEl('statAppointments', state.appointments.length);
+    // ---------- Overview ----------
+    function renderOverview() {
+        const appts = Services.Appointments.getForPatient(me().id).filter(isUpcoming)
+            .sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+        document.getElementById('ovUpcoming').textContent = appts.length;
+        document.getElementById('ovNext').textContent = appts[0] ? `${fmtAppt(appts[0])} · ${appts[0].doctorName}` : 'None';
+        const ref = me().linkedPatientRef;
+        document.getElementById('ovLinked').textContent = ref ? `Linked (${ref})` : 'Not linked yet';
+        document.getElementById('ovLinkNotice').innerHTML = ref ? '' : `
+            <div class="alert alert-info">
+                <div><strong>Your medical record is not linked yet.</strong>
+                On your first visit, show your national ID card at the clinic. A doctor or admin will link your account, then your records appear under <a href="#records">My Records</a>.</div>
+            </div>`;
     }
 
-    function setEl(id, val) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
+    // ---------- Book ----------
+    const doctorSel = document.getElementById('bookDoctor');
+    const dateInput = document.getElementById('bookDate');
+    const slotsBox = document.getElementById('bookSlots');
+    const bookAlert = document.getElementById('bookAlert');
+    let chosenTime = null;
+
+    doctorSel.innerHTML = '<option value="">Choose a doctor</option>' + Services.Appointments.getDoctors()
+        .map(d => `<option value="${d.id}">${esc(d.name)}${d.department ? ' — ' + esc(d.department) : ''}</option>`).join('');
+    const today = new Date();
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    dateInput.min = iso(today);
+    const max = new Date(today); max.setDate(max.getDate() + 60);
+    dateInput.max = iso(max);
+
+    function showBookAlert(msg, type) {
+        bookAlert.className = `alert alert-${type}`;
+        bookAlert.textContent = msg;
     }
 
-    // ============================================
-    // RECENT ACTIVITY
-    // ============================================
-    function renderRecentActivity() {
-        const container = document.getElementById('recentActivityList');
-        if (!container) return;
-
-        // Gather all events and sort by date descending
-        const events = [];
-        state.intakeForms.forEach(f => events.push({ icon: '📋', text: `Intake form submitted: "${f.reason}"`, time: f.date }));
-        state.requests.forEach(r => events.push({ icon: '📨', text: `Request: "${r.subject}" — ${r.status}`, time: r.date }));
-        state.appointments.forEach(a => events.push({ icon: '📅', text: `Appointment requested for ${Utils.formatDate(a.date)}`, time: a.submittedDate }));
-        state.feedbacks.forEach(f => events.push({ icon: '💬', text: `Website feedback submitted: ${f.category}`, time: f.date }));
-        events.push({ icon: '🔑', text: 'Logged in to CNAS Portal', time: new Date().toISOString() });
-
-        events.sort((a, b) => new Date(b.time) - new Date(a.time));
-        const recent = events.slice(0, 8);
-
-        container.innerHTML = recent.map(a => `
-            <div class="ud-activity-item">
-                <span class="ud-activity-icon">${a.icon}</span>
-                <div class="ud-activity-content">
-                    <div class="ud-activity-text">${Utils.escapeHtml(a.text)}</div>
-                    <div class="ud-activity-time">${formatRelativeTime(a.time)}</div>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function formatRelativeTime(isoStr) {
-        const diff = Date.now() - new Date(isoStr).getTime();
-        const mins = Math.floor(diff / 60000);
-        if (mins < 1) return 'Just now';
-        if (mins < 60) return `${mins} min ago`;
-        const hrs = Math.floor(mins / 60);
-        if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
-        const days = Math.floor(hrs / 24);
-        if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
-        return Utils.formatDate(isoStr);
-    }
-
-    // ============================================
-    // PATIENT INTAKE FORMS
-    // ============================================
-    function renderIntakeForms() {
-        const container = document.getElementById('intakeFormsList');
-        if (!container) return;
-
-        if (state.intakeForms.length === 0) {
-            container.innerHTML = '<div class="text-center text-secondary text-sm" style="padding:var(--space-lg);">No intake forms submitted yet.</div>';
+    function renderSlots() {
+        chosenTime = null;
+        if (!doctorSel.value || !dateInput.value) {
+            slotsBox.innerHTML = '<span class="text-secondary text-sm">Choose a doctor and a date.</span>';
             return;
         }
-
-        container.innerHTML = state.intakeForms.map(f => `
-            <div class="ud-list-item">
-                <div class="ud-list-item-header">
-                    <strong>${Utils.escapeHtml(f.reason)}</strong>
-                    <span class="badge ${statusBadge(f.status)}">${f.status}</span>
-                </div>
-                <div class="ud-list-item-meta">
-                    <span>${f.id}</span>
-                    <span>•</span>
-                    <span>${Utils.formatDate(f.date)}</span>
-                </div>
-                ${f.symptoms ? `<div class="ud-list-item-detail"><span class="text-secondary">Symptoms:</span> ${Utils.escapeHtml(f.symptoms)}</div>` : ''}
-            </div>
-        `).join('');
+        const slots = Services.Appointments.getFreeSlots(doctorSel.value, dateInput.value);
+        slotsBox.innerHTML = slots.length
+            ? slots.map(t => `<button type="button" class="btn btn-sm btn-secondary slot-btn" data-time="${t}">${t}</button>`).join('')
+            : '<span class="text-secondary text-sm">No free times on this day. The clinic works Sunday to Thursday; try another date.</span>';
+        slotsBox.querySelectorAll('.slot-btn').forEach(b => b.addEventListener('click', () => {
+            slotsBox.querySelectorAll('.slot-btn').forEach(x => { x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); });
+            b.classList.remove('btn-secondary'); b.classList.add('btn-primary');
+            chosenTime = b.dataset.time;
+        }));
     }
+    doctorSel.addEventListener('change', renderSlots);
+    dateInput.addEventListener('change', renderSlots);
 
-    const intakeForm = document.getElementById('intakeForm');
-    if (intakeForm) {
-        intakeForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const reason = document.getElementById('intakeReason').value.trim();
-            if (!reason) { Utils.showToast('Please enter the reason for visit.', 'error'); return; }
-
-            state.intakeForms.unshift({
-                id: `IF-${String(state.nextId.intake++).padStart(3, '0')}`,
-                reason,
-                symptoms: document.getElementById('intakeSymptoms').value.trim(),
-                medications: document.getElementById('intakeMedications').value.trim(),
-                allergies: document.getElementById('intakeAllergies').value.trim(),
-                history: document.getElementById('intakeHistory').value.trim(),
-                notes: document.getElementById('intakeNotes').value.trim(),
-                date: new Date().toISOString(),
-                status: 'Submitted'
-            });
-            state.notifications.unshift({
-                id: `N-${Date.now()}`, icon: '📋',
-                text: `Intake form submitted: "${reason}"`,
-                time: new Date().toISOString(), read: false, type: 'success'
-            });
-            saveState();
-            intakeForm.reset();
-            Utils.showToast('Patient intake form submitted successfully!', 'success');
-            renderAll();
+    document.getElementById('bookForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!doctorSel.value || !dateInput.value) return showBookAlert('Choose a doctor and a date.', 'error');
+        if (!chosenTime) return showBookAlert('Choose a free time.', 'error');
+        const r = Services.Appointments.book({
+            doctorId: doctorSel.value, date: dateInput.value, time: chosenTime,
+            reason: document.getElementById('bookReason').value
         });
-    }
-
-    // ============================================
-    // MY REQUESTS
-    // ============================================
-    function renderRequests() {
-        const container = document.getElementById('requestsList');
-        if (!container) return;
-
-        if (state.requests.length === 0) {
-            container.innerHTML = '<div class="text-center text-secondary text-sm" style="padding:var(--space-lg);">No requests submitted yet.</div>';
+        if (!r.success) {
+            showBookAlert(r.message, 'error');
+            renderSlots();
             return;
         }
+        showBookAlert(`Confirmed: ${fmtAppt(r.appointment)} with ${r.appointment.doctorName}.`, 'success');
+        Utils.showToast('Appointment confirmed.', 'success');
+        document.getElementById('bookReason').value = '';
+        renderSlots();
+    });
 
-        const typeLabels = { 'follow-up': 'Follow-up', 'clarification': 'Clarification', 'appointment': 'Appointment', 'inquiry': 'General Inquiry' };
-
-        container.innerHTML = state.requests.map(r => `
-            <div class="ud-list-item">
-                <div class="ud-list-item-header">
-                    <strong>${Utils.escapeHtml(r.subject)}</strong>
-                    <span class="badge ${statusBadge(r.status)}">${r.status}</span>
-                </div>
-                <div class="ud-list-item-meta">
-                    <span>${r.id}</span>
-                    <span>•</span>
-                    <span class="badge badge-ghost">${typeLabels[r.type] || r.type}</span>
-                    <span>•</span>
-                    <span>${Utils.formatDate(r.date)}</span>
-                </div>
-                <div class="ud-list-item-detail">${Utils.escapeHtml(r.description)}</div>
-            </div>
-        `).join('');
-    }
-
-    const requestForm = document.getElementById('requestForm');
-    if (requestForm) {
-        requestForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const type = document.getElementById('requestType').value;
-            const subject = document.getElementById('requestSubject').value.trim();
-            const description = document.getElementById('requestDescription').value.trim();
-            if (!type || !subject || !description) { Utils.showToast('Please fill in all required fields.', 'error'); return; }
-
-            state.requests.unshift({
-                id: `REQ-${String(state.nextId.request++).padStart(3, '0')}`,
-                type, subject, description,
-                date: new Date().toISOString(),
-                status: 'Pending'
-            });
-            state.notifications.unshift({
-                id: `N-${Date.now()}`, icon: '📨',
-                text: `New request submitted: "${subject}"`,
-                time: new Date().toISOString(), read: false, type: 'info'
-            });
-            saveState();
-            requestForm.reset();
-            Utils.showToast('Request submitted successfully!', 'success');
-            renderAll();
-        });
-    }
-
-    // ============================================
-    // APPOINTMENT REQUESTS
-    // ============================================
+    // ---------- My Appointments ----------
     function renderAppointments() {
-        const container = document.getElementById('appointmentsList');
-        if (!container) return;
-
-        // Set min date to today
-        const dateInput = document.getElementById('apptDate');
-        if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
-
-        if (state.appointments.length === 0) {
-            container.innerHTML = '<div class="text-center text-secondary text-sm" style="padding:var(--space-lg);">No appointment requests yet.</div>';
-            return;
-        }
-
-        container.innerHTML = state.appointments.map(a => `
-            <div class="ud-list-item">
-                <div class="ud-list-item-header">
-                    <strong>📅 ${Utils.formatDate(a.date)}</strong>
-                    <span class="badge ${statusBadge(a.status)}">${a.status}</span>
-                </div>
-                <div class="ud-list-item-meta">
-                    <span>${a.id}</span>
-                    <span>•</span>
-                    <span>${a.department}</span>
-                    <span>•</span>
-                    <span>Submitted ${Utils.formatDate(a.submittedDate)}</span>
-                </div>
-                ${a.message ? `<div class="ud-list-item-detail">${Utils.escapeHtml(a.message)}</div>` : ''}
-            </div>
-        `).join('');
-    }
-
-    const appointmentForm = document.getElementById('appointmentForm');
-    if (appointmentForm) {
-        appointmentForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const date = document.getElementById('apptDate').value;
-            if (!date) { Utils.showToast('Please select a preferred date.', 'error'); return; }
-
-            const deptSelect = document.getElementById('apptDepartment');
-            const department = deptSelect.options[deptSelect.selectedIndex].text;
-
-            state.appointments.unshift({
-                id: `APT-${String(state.nextId.appointment++).padStart(3, '0')}`,
-                date,
-                department,
-                message: document.getElementById('apptMessage').value.trim(),
-                status: 'Pending',
-                submittedDate: new Date().toISOString()
-            });
-            state.notifications.unshift({
-                id: `N-${Date.now()}`, icon: '📅',
-                text: `Appointment request submitted for ${Utils.formatDate(date)}.`,
-                time: new Date().toISOString(), read: false, type: 'info'
-            });
-            saveState();
-            appointmentForm.reset();
-            Utils.showToast('Appointment request submitted!', 'success');
-            renderAll();
-        });
-    }
-
-    // ============================================
-    // NOTIFICATIONS
-    // ============================================
-    function renderNotifications() {
-        const container = document.getElementById('notificationsList');
-        if (!container) return;
-
-        if (state.notifications.length === 0) {
-            container.innerHTML = '<div class="text-center text-secondary text-sm" style="padding:var(--space-lg);">No notifications.</div>';
-            return;
-        }
-
-        container.innerHTML = state.notifications.map(n => `
-            <div class="ud-notification-item ud-notification-${n.type} ${n.read ? 'ud-notif-read' : ''}" data-id="${n.id}">
-                <span class="ud-notification-icon">${n.icon}</span>
-                <div class="ud-notification-content">
-                    <div class="ud-notification-text">${Utils.escapeHtml(n.text)}</div>
-                    <div class="ud-notification-time">${formatRelativeTime(n.time)}</div>
-                </div>
-                ${!n.read ? `<button class="btn btn-sm btn-ghost ud-mark-read" data-id="${n.id}" title="Mark as read">✓</button>` : '<span class="text-xs text-secondary">Read</span>'}
-            </div>
-        `).join('');
-
-        // Wire mark-as-read buttons
-        container.querySelectorAll('.ud-mark-read').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const nid = btn.dataset.id;
-                const notif = state.notifications.find(n => n.id === nid);
-                if (notif) { notif.read = true; saveState(); renderAll(); }
-            });
-        });
-    }
-
-    const markAllBtn = document.getElementById('markAllReadBtn');
-    if (markAllBtn) {
-        markAllBtn.addEventListener('click', () => {
-            state.notifications.forEach(n => n.read = true);
-            saveState();
-            Utils.showToast('All notifications marked as read.', 'success');
-            renderAll();
-        });
-    }
-
-    // ============================================
-    // MY PROFILE
-    // ============================================
-    function renderProfile() {
-        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-        setVal('profileFullName', user.name);
-        setVal('profileEmail', user.email);
-        setVal('profilePhone', user.phone || '');
-        setVal('profileDept', user.department);
-        setVal('profileJoinDate', user.joinDate ? Utils.formatDate(user.joinDate) : '—');
-
-        const avatarLg = document.getElementById('profileAvatarLarge');
-        if (avatarLg) avatarLg.textContent = user.avatar || 'U';
-        const dispName = document.getElementById('profileDisplayName');
-        if (dispName) dispName.textContent = user.name;
-    }
-
-    const profileForm = document.getElementById('profileForm');
-    if (profileForm) {
-        profileForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // Demo save
-            const newName = document.getElementById('profileFullName').value.trim();
-            if (newName) {
-                user.name = newName;
-                Utils.storage.set('currentUser', user);
+        const list = Services.Appointments.getForPatient(me().id);
+        document.getElementById('apptBody').innerHTML = list.map(a => {
+            let action = '';
+            if (a.status === 'confirmed' && isUpcoming(a)) {
+                action = Services.Appointments.canPatientCancel(a)
+                    ? `<button type="button" class="btn btn-sm btn-ghost text-error" onclick="cancelMyAppointment('${a.id}')">Cancel</button>`
+                    : '<span class="text-xs text-secondary">Less than 24 h left: call the clinic</span>';
             }
-            state.notifications.unshift({
-                id: `N-${Date.now()}`, icon: '👤',
-                text: 'Your profile has been updated.',
-                time: new Date().toISOString(), read: false, type: 'success'
-            });
-            saveState();
-            Utils.showToast('Profile saved (demo mode).', 'success');
-            renderAll();
-        });
+            return `<tr>
+                <td>${esc(fmtAppt(a))}</td>
+                <td>${esc(a.doctorName)}<div class="text-xs text-secondary">${esc(a.department || '')}</div></td>
+                <td>${esc(a.reason)}</td>
+                <td>${Utils.getStatusBadge(a.status)}</td>
+                <td class="text-right">${action}</td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="5" class="text-center py-lg text-secondary">No appointments yet. <a href="#book">Book one</a>.</td></tr>';
     }
 
-    // ============================================
-    // WEBSITE FEEDBACK
-    // ============================================
-    let selectedRating = 0;
-    const stars = document.querySelectorAll('.ud-star');
-    stars.forEach(star => {
-        star.addEventListener('click', () => {
-            selectedRating = parseInt(star.dataset.value);
-            stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.value) <= selectedRating));
-        });
-    });
+    window.cancelMyAppointment = (id) => {
+        if (!confirm('Cancel this appointment?')) return;
+        const r = Services.Appointments.cancel(id);
+        Utils.showToast(r.success ? 'Appointment cancelled.' : r.message, r.success ? 'info' : 'error');
+        renderAppointments();
+    };
 
-    function renderFeedback() {
-        const container = document.getElementById('feedbackList');
-        if (!container) return;
-
-        if (state.feedbacks.length === 0) {
-            container.innerHTML = '<div class="text-center text-secondary text-sm" style="padding:var(--space-lg);">No feedback submitted yet.</div>';
+    // ---------- My Records ----------
+    function renderRecords() {
+        const box = document.getElementById('recordsContent');
+        const ref = me().linkedPatientRef;
+        if (!ref) {
+            box.innerHTML = `<div class="card"><div class="card-body empty-state">
+                <div class="empty-state-icon">🔒</div>
+                <h3>Records are locked</h3>
+                <p>Your account is not linked to a medical record yet. Show your national ID card at the clinic on your next visit.</p>
+            </div></div>`;
             return;
         }
-
-        container.innerHTML = state.feedbacks.map(f => `
-            <div class="ud-list-item">
-                <div class="ud-list-item-header">
-                    <strong>${Utils.escapeHtml(f.category)}</strong>
-                    <span class="text-xs text-secondary">${Utils.formatDate(f.date)}</span>
-                </div>
-                <div class="ud-list-item-detail">${Utils.escapeHtml(f.message)}</div>
-                ${f.rating ? `<div class="ud-list-item-meta"><span class="ud-stars-display">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span></div>` : ''}
+        const r = Services.PatientRecords.getRecords(ref);
+        const list = (items, fmt, empty) => items.length
+            ? `<ul style="list-style: disc; margin-left: 18px; line-height: 1.8;">${items.map(i => `<li>${fmt(i)}</li>`).join('')}</ul>`
+            : `<p class="text-secondary text-sm">${empty}</p>`;
+        const card = (title, body) => `<div class="card"><div class="card-header"><h3>${title}</h3></div><div class="card-body">${body}</div></div>`;
+        const shown = (v) => v && !/not stated/i.test(v);
+        box.innerHTML = `
+            <div class="alert alert-info mb-lg"><div>Record <strong>${esc(ref)}</strong>. Only notes reviewed by your doctor are shown. Ask your doctor if anything is unclear.</div></div>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg);">
+                ${card('⚠️ Allergies', list(r.allergies, a => `<strong>${esc(a.value)}</strong>${a.reaction ? ' — ' + esc(a.reaction) : ''}`, 'No allergies recorded.'))}
+                ${card('💊 Medications', list(r.medications, m => `<strong>${esc(m.value)}</strong> ${[m.dose, m.frequency].filter(shown).map(esc).join(', ')}`, 'No medications recorded.'))}
+                ${card('🩺 Diagnoses', list(r.diagnoses, d => esc(d.value), 'No diagnoses recorded.'))}
+                ${card('🧪 Results', list(r.results, x => `${esc(x.value)}: <strong>${esc(x.result || '—')}</strong>${x.abnormal ? ' <span class="badge badge-warning">Outside normal range</span>' : ''}`, 'No results recorded.'))}
             </div>
-        `).join('');
+            <div style="margin-top: var(--space-lg);">${card('📄 Visit notes', list(r.notes, n => `<strong>${esc(n.title)}</strong> <span class="text-xs text-secondary">${Utils.formatDate(n.date)}</span>${n.summary ? `<div class="text-sm text-secondary">${esc(n.summary)}</div>` : ''}`, 'No reviewed notes yet.'))}</div>`;
     }
 
-    const feedbackForm = document.getElementById('feedbackForm');
-    if (feedbackForm) {
-        feedbackForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const category = document.getElementById('feedbackCategory').value;
-            const message = document.getElementById('feedbackMessage').value.trim();
-            if (!category || !message) { Utils.showToast('Please fill in category and feedback message.', 'error'); return; }
-
-            const catLabel = document.getElementById('feedbackCategory').options[document.getElementById('feedbackCategory').selectedIndex].text;
-            state.feedbacks.unshift({
-                id: `FB-${String(state.nextId.feedback++).padStart(3, '0')}`,
-                category: catLabel, message, rating: selectedRating,
-                date: new Date().toISOString()
-            });
-            state.notifications.unshift({
-                id: `N-${Date.now()}`, icon: '💬',
-                text: `Website feedback submitted: ${catLabel}`,
-                time: new Date().toISOString(), read: false, type: 'success'
-            });
-            saveState();
-            feedbackForm.reset();
-            selectedRating = 0;
-            stars.forEach(s => s.classList.remove('active'));
-            Utils.showToast('Thank you for your feedback!', 'success');
-            renderAll();
-        });
+    // ---------- Profile ----------
+    function renderProfile() {
+        const u = me();
+        const row = (k, v) => `<div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);"><span class="text-secondary">${k}</span><strong>${esc(v || '—')}</strong></div>`;
+        document.getElementById('profileContent').innerHTML =
+            row('Name', u.name) + row('Email', u.email) + row('Phone', u.phone) +
+            row('National ID', u.nationalId) + row('Date of birth', u.dateOfBirth) +
+            row('Medical record', u.linkedPatientRef || 'Not linked yet') +
+            `<p class="text-xs text-secondary" style="margin-top: var(--space-md);">To change your national ID or date of birth, ask the clinic. To change your password, log out and use <em>Forgot password</em> on the login page.</p>`;
     }
 
-    // ============================================
-    // HELP & SUPPORT (FAQ)
-    // ============================================
-    function renderFAQ() {
-        const container = document.getElementById('faqList');
-        if (!container) return;
-
-        const faqs = [
-            { q: 'What is CNAS?', a: 'The Clinical Note Analysis System (CNAS) is a platform for organizing and analyzing clinical notes using Natural Language Processing (NLP). It helps healthcare professionals extract structured medical data from unstructured clinical text.' },
-            { q: 'What can I do as a Regular User?', a: 'As a Regular User, you can submit patient intake forms to provide pre-consultation information, submit follow-up requests, request appointments, view notifications, manage your profile, and provide feedback about the website.' },
-            { q: 'How do I submit a Patient Intake Form?', a: 'Navigate to the "Patient Intake Forms" tab, fill in the required fields (reason for visit is mandatory), and click "Submit Intake Form". Your form will be reviewed by healthcare professionals.' },
-            { q: 'What are the form statuses?', a: 'Intake forms go through these statuses: Submitted (just sent), Pending Review (awaiting healthcare professional review), and Reviewed (reviewed by a healthcare provider).' },
-            { q: 'How do I submit a request?', a: 'Go to the "My Requests" tab. Select a request type (Follow-up, Clarification, Appointment, or General Inquiry), fill in the subject and description, and click "Submit Request".' },
-            { q: 'How do I request an appointment?', a: 'Navigate to the "Appointment Requests" tab, select your preferred date and department, optionally add a message, and click "Submit Appointment Request". Your request will be reviewed by the scheduling team.' },
-            { q: 'Can I edit my profile?', a: 'Yes. Go to the "My Profile" tab to view and update your basic information. In Phase 2 (backend integration), profile changes will be permanently saved.' },
-            { q: 'Is my information secure?', a: 'CNAS follows healthcare data security guidelines. In production (Phase 2), all data is encrypted and access-controlled. This Phase 1 prototype uses demo data only.' }
-        ];
-
-        container.innerHTML = faqs.map((f, i) => `
-            <div class="ud-faq-item">
-                <button class="ud-faq-question" data-index="${i}">
-                    <span>${Utils.escapeHtml(f.q)}</span>
-                    <span class="ud-faq-toggle">+</span>
-                </button>
-                <div class="ud-faq-answer" id="faq-answer-${i}">
-                    <p>${Utils.escapeHtml(f.a)}</p>
-                </div>
-            </div>
-        `).join('');
-
-        // Wire FAQ toggles
-        container.querySelectorAll('.ud-faq-question').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const answer = document.getElementById(`faq-answer-${btn.dataset.index}`);
-                const toggle = btn.querySelector('.ud-faq-toggle');
-                const isOpen = answer.classList.contains('open');
-                answer.classList.toggle('open');
-                toggle.textContent = isOpen ? '+' : '−';
-            });
-        });
-    }
-
-    // ============================================
-    // HELPERS
-    // ============================================
-    function statusBadge(status) {
-        const map = {
-            'Submitted': 'badge-info', 'Pending Review': 'badge-warning', 'Reviewed': 'badge-success',
-            'Pending': 'badge-warning', 'In Review': 'badge-info', 'Completed': 'badge-success',
-            'Confirmed': 'badge-success'
-        };
-        return map[status] || 'badge-secondary';
-    }
-
-    // ============================================
-    // RENDER ALL
-    // ============================================
-    function renderAll() {
-        updateStats();
-        renderRecentActivity();
-        renderIntakeForms();
-        renderRequests();
-        renderAppointments();
-        renderNotifications();
-        renderProfile();
-        renderFeedback();
-        renderFAQ();
-    }
-
-    renderAll();
+    showTab(location.hash.slice(1));
 });

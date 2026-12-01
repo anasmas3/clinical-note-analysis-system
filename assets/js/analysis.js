@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
             keyFindingsEl.innerHTML = currentAnalysis.summary.keyFindings.map(kf => `<li>${Utils.escapeHtml(kf)}</li>`).join('');
         }
 
-        // Critical Information Panel (SRS §3.2 requirement)
+        // Critical Information Panel (FR-28)
         const criticalBox = document.getElementById('criticalAlertsContainer');
         if (criticalBox) {
             if (currentAnalysis.criticalAlerts && currentAnalysis.criticalAlerts.length > 0) {
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
-    // Bidirectional source text highlighter (SRS §3.2)
+    // Bidirectional source text highlighter (FR-30)
     window.highlightInNote = (snippet) => {
         const textContainer = document.getElementById('originalNoteText');
         if (!textContainer || !snippet) return;

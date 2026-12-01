@@ -112,8 +112,12 @@ const MOCK_DATA = {
             username: 'jordan.taylor',
             email: 'jordan.taylor@hospital.demo',
             password: 'password123!',
-            role: 'user',
-            department: 'General',
+            role: 'patient',
+            department: null,
+            phone: '01012345678',
+            nationalId: '29801011234567',
+            dateOfBirth: '1998-01-01',
+            linkedPatientRef: null,
             status: 'active',
             avatar: 'JT',
             joinDate: '2025-01-05',
@@ -832,13 +836,13 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
             userId: 'USR-001',
             userName: 'Dr. Sarah Mitchell',
             rating: 5,
-            usefulness: 'very-useful',
+            usefulness: 5,
             comment: 'Accurately recognized all 5 chronic diagnoses and correctly parsed negated chest pain without spurious alerts. Identified mother\'s breast cancer properly as family history.',
             corrections: [
                 { entityId: 'ENT-004', originalValue: 'Tension headaches', correctedValue: 'Episodic tension-type headache', action: 'edited' }
             ],
             submittedDate: '2025-01-12T11:30:00',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'CNAS Phase 1 demo keyword matcher',
             status: 'reviewed'
         },
         {
@@ -848,13 +852,13 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
             userId: 'USR-004',
             userName: 'Dr. Emily Chen',
             rating: 4,
-            usefulness: 'very-useful',
+            usefulness: 5,
             comment: 'Angina was properly marked with uncertain context flag. Chronic NSAID conflict alert was particularly helpful.',
             corrections: [
                 { entityId: 'ENT-101', originalValue: 'Angina pectoris / Exertional chest pain', correctedValue: 'Suspected Angina Pectoris (Workup in Progress)', action: 'edited' }
             ],
             submittedDate: '2025-01-13T15:00:00',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'CNAS Phase 1 demo keyword matcher',
             status: 'pending'
         },
         {
@@ -864,11 +868,28 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
             userId: 'USR-002',
             userName: 'James Rodriguez, RN',
             rating: 5,
-            usefulness: 'very-useful',
+            usefulness: 5,
             comment: 'Critical alerts for Codeine allergy and leukocytosis were immediately prominent. Emergency surgical pathway was properly extracted.',
             corrections: [],
             submittedDate: '2025-01-14T08:00:00',
-            modelVersion: 'CNAS-NLP-v2.1-demo',
+            modelVersion: 'CNAS Phase 1 demo keyword matcher',
+            status: 'pending'
+        },
+        {
+            id: 'FBK-004',
+            noteId: 'NOTE-002',
+            analysisId: 'ANL-002',
+            userId: 'USR-002',
+            userName: 'James Rodriguez, RN',
+            rating: 2,
+            usefulness: 2,
+            comment: 'Missed the inhaler and the Egyptian brand name of paracetamol.',
+            corrections: [
+                { originalValue: '(missed)', correctedValue: 'Salbutamol inhaler', category: 'medication', action: 'missed' },
+                { originalValue: '(missed)', correctedValue: 'Panadol', category: 'medication', action: 'missed' }
+            ],
+            submittedDate: '2025-01-15T11:20:00',
+            modelVersion: 'CNAS Phase 1 demo keyword matcher',
             status: 'pending'
         }
     ],
@@ -941,33 +962,36 @@ PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID 
         dataRetention: 365, // days
         maxLoginAttempts: 5,
         lockoutDuration: 15, // minutes
-        passwordMinLength: 12,
+        passwordMinLength: 8,
         verificationLinkExpiry: 24, // hours
         resetLinkExpiry: 60, // minutes
         maxBulkUpload: 50,
         ocrReviewThreshold: 80, // %
-        currentNlpModel: 'CNAS-NLP-v2.1-demo',
+        currentNlpModel: 'CNAS Phase 1 demo keyword matcher',
+        criticalAlertsEnabled: true,    // FR-28 alerts for allergies / critical findings
+        lowConfidenceThreshold: 70,     // % — entities below this are marked "check" (FR-10)
+        ocrEnabled: true,               // FR-16 (simulated in the prototype)
+        mlEnabled: false,               // optional scispaCy service (off by default)
+        mlServiceUrl: 'http://localhost:5000/analyze',
         phiWarningEnforced: true,
         auditLogRetentionYears: 7
     },
 
+    // ===== APPOINTMENTS (final phase, SRS FR-48 to FR-53) =====
+    // Demo working hours used for every active doctor: Sunday to Thursday, 10:00-14:00, 20-minute slots.
+    // In the full system each doctor sets their own hours (FR-48).
+    doctorSchedule: { days: [0, 1, 2, 3, 4], start: '10:00', end: '14:00', slotMinutes: 20 },
+    appointments: [],
+
+    // ===== DEMO MEDICAL DICTIONARY (terms the admin adds from feedback, FR-35) =====
+    dictionaryAdditions: [],
+
     // ===== EHR INTEGRATION STATUS =====
     ehrIntegration: {
-        status: 'not-connected',
-        note: 'Not Connected — Phase 2 / Future Integration (Simulated Display)',
-        ehrSystem: 'Epic Systems / Cerner Millennium (Demo Profile)',
-        fhirVersion: 'HL7 FHIR Release 4.0.1',
-        hl7Version: 'HL7 v2.5.1 Clinical Messaging',
-        authMethod: 'SMART on FHIR / OAuth 2.0 (Confidential Client)',
-        lastSyncAttempt: null,
-        endpoints: {
-            fhirBase: 'https://fhir.demo-hospital.local/r4',
-            oauthToken: 'https://auth.demo-hospital.local/oauth2/token'
-        },
-        connectionLogs: [
-            { timestamp: '2025-01-14T10:00:00', event: 'FHIR R4 Adapter Initialized', status: 'info', details: 'Frontend mock ready. Target endpoint configured for Phase 2 PHP backend bridge.' },
-            { timestamp: '2025-01-13T09:00:00', event: 'SMART on FHIR Discovery Probe', status: 'standby', details: 'Endpoint simulated in educational demonstration mode. No live PHI transmitted.' }
-        ]
+        status: 'simulated',
+        note: 'Simulated EHR: not connected to a real hospital system (NFR-29)',
+        fhirVersion: 'HL7 FHIR R4 (subset)',
+        resources: ['Patient', 'Condition', 'MedicationStatement', 'Observation']
     },
 
     // ===== NOTIFICATION PREFERENCES =====

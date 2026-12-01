@@ -58,10 +58,10 @@
                                 <div class="form-group">
                                     <label class="form-label" for="patientRef">Patient Reference / ID <span class="required">*</span></label>
                                     <input type="text" id="patientRef" class="form-input" placeholder="e.g. PT-2025-XXXX (De-identified token)" required>
-                                    <div class="form-hint">SRS §3.2 requirement: privacy-conscious patient reference token. Never enter real patient names.</div>
+                                    <div class="form-hint">FR-15: use the patient reference (MRN), never the patient name.</div>
                                 </div>
 
-                                <!-- Drag & Drop Upload Zone (SRS §3.2) -->
+                                <!-- Drag & Drop Upload Zone (FR-15/16) -->
                                 <div class="form-group">
                                     <label class="form-label">Clinical Document File</label>
                                     <div class="drop-zone" id="dropZone">
@@ -109,10 +109,10 @@
 
                     <!-- Right Column: Standards, OCR Guidelines & Disclaimer -->
                     <div>
-                        <!-- OCR Confidence Threshold Info Card (SRS §3.2) -->
+                        <!-- OCR Confidence Threshold Info Card (FR-15/16) -->
                         <div class="card mb-md">
                             <div class="card-header">
-                                <h3>OCR Review Policy (SRS §3.2)</h3>
+                                <h3>OCR Review Policy (FR-15/16)</h3>
                             </div>
                             <div class="card-body">
                                 <div style="display: flex; gap: var(--space-md); align-items: flex-start; margin-bottom: var(--space-md);">

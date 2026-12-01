@@ -56,12 +56,12 @@
                 <!-- 2. User Roles & Capabilities -->
                 <div class="card mb-lg">
                     <div class="card-header">
-                        <h3>2. Role-Based Capabilities (SRS §3.1.1.2)</h3>
+                        <h3>2. Role-Based Capabilities (FR-07)</h3>
                     </div>
                     <div class="card-body">
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md);">
                             <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-primary-blue);">
-                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🩺 Healthcare Provider</h4>
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🩺 Doctor</h4>
                                 <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
                                     <li>Upload and review notes</li>
                                     <li>Interactive split-panel analysis workspace</li>
@@ -73,23 +73,33 @@
                             </div>
 
                             <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-teal);">
-                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">📋 Clinical Staff</h4>
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">📋 Nurse</h4>
                                 <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
                                     <li>Upload and manage assigned notes</li>
                                     <li>Verify OCR quality (&lt;80% threshold flagging)</li>
                                     <li>Flag uncertain entities for physician review</li>
-                                    <li>Generate operational departmental reports</li>
+                                    <li>Rate analyses (FR-34)</li>
                                     <li>Participate in discussion forum</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-success, #16a34a);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🧑 Patient (final phase)</h4>
+                                <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
+                                    <li>Self sign-up with email verification (no admin approval)</li>
+                                    <li>Book appointments (auto-confirmed, max 3 upcoming)</li>
+                                    <li>Cancel up to 24 hours before</li>
+                                    <li>See reviewed records only after linking at the clinic</li>
                                 </ul>
                             </div>
 
                             <div style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); border-top: 3px solid var(--color-dark-navy);">
                                 <h4 style="font-size: 0.95rem; margin-bottom: 4px;">🛡️ Administrator</h4>
                                 <ul class="text-xs text-secondary" style="line-height: 1.6; list-style: disc; margin-left: 16px;">
-                                    <li>User account provisioning &amp; provider licensing</li>
-                                    <li>Metadata-only note registry (privacy rule)</li>
-                                    <li>System parameters (file limits, timeouts)</li>
-                                    <li>Model precision/recall analytics &amp; rollback</li>
+                                    <li>Approve sign-ups, manage roles and accounts (FR-03, FR-08)</li>
+                                    <li>Link patient accounts after an ID check (FR-47)</li>
+                                    <li>System settings: thresholds, timeouts, upload limits, OCR/ML switches (FR-10)</li>
+                                    <li>Analytics and feedback review, dictionary additions (FR-35)</li>
                                     <li>Immutable security audit event log</li>
                                     <li>Forum post moderation queue</li>
                                 </ul>
@@ -105,7 +115,7 @@
                     </div>
                     <div class="card-body" style="line-height: 1.7; font-size: 0.9rem;">
                         <ol style="margin-left: 20px;">
-                            <li><strong>Switching Roles:</strong> Click the small <em>role-switching icon</em> (🔄) in the top-left area of the header bar to open the Demo Role Switcher. Choose from User, Healthcare Provider, Clinical Staff, or Administrator to preview each interface. Use <em>"Return to My Dashboard"</em> to go back to your original role.</li>
+                            <li><strong>Switching Roles:</strong> Click the small <em>role-switching icon</em> (🔄) in the top-left area of the header bar to open the Demo Role Switcher. Choose Doctor, Nurse, Admin or Patient to preview each interface. Use <em>"Return to My Dashboard"</em> to go back to your original role.</li>
                             <li><strong>Uploading Notes:</strong> Navigate to <a href="upload-note.html">Upload Note</a>. Click one of the sample fast-track buttons (e.g. <em>Annual Physical</em> or <em>Cardiology</em>), or drag a <code>.txt</code> file to test client-side file reading.</li>
                             <li><strong>Analyzing Notes:</strong> On the <a href="analysis.html">Analysis Workspace</a>, observe the left panel displaying original clinical text and the right panel displaying structured findings. Click any <em>"Source"</em> badge to see the text highlight in the original document.</li>
                             <li><strong>Reviewing Entities:</strong> Test the <em>Accept</em>, <em>Edit</em>, and <em>Reject</em> buttons on individual entity cards, or attach a clinician observation.</li>
