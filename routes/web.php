@@ -3,12 +3,15 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\FhirController;
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\FindingController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\PatientAccountController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
@@ -111,6 +114,36 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::get('/mock-ehr', [FhirController::class, 'page'])->name('mock-ehr');
     });
     Route::post('/mock-ehr/import', [FhirController::class, 'importFromPage'])->middleware('role:doctor')->name('mock-ehr.import');
+
+    // Appointments (SDD screen 22): a doctor manages their own, the admin everyone's (FR-50 to FR-52)
+    Route::middleware('role:doctor,admin')->group(function () {
+        Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+        Route::get('/appointments/new', [AppointmentController::class, 'create'])->name('appointments.create');
+        Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+        Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+        Route::post('/appointments/{appointment}/status', [AppointmentController::class, 'setStatus'])->name('appointments.status');
+
+        // Linking a patient's account to their record after the ID card check (FR-47)
+        Route::get('/patient-accounts', [PatientAccountController::class, 'index'])->name('patient-accounts.index');
+        Route::get('/patient-accounts/{user}/link', [PatientAccountController::class, 'linkForm'])->name('patient-accounts.link');
+        Route::post('/patient-accounts/{user}/link', [PatientAccountController::class, 'link'])->name('patient-accounts.link.store');
+    });
+
+    // A doctor's weekly hours (FR-48)
+    Route::middleware('role:doctor')->group(function () {
+        Route::get('/schedule', [AppointmentController::class, 'schedule'])->name('schedule');
+        Route::put('/schedule', [AppointmentController::class, 'saveSchedule'])->name('schedule.update');
+    });
+
+    // Patient portal (SDD screen 23, FR-49, FR-51, FR-54)
+    Route::middleware('role:patient')->prefix('portal')->name('portal.')->group(function () {
+        Route::get('/book', [PortalController::class, 'book'])->name('book');
+        Route::post('/book', [PortalController::class, 'storeBooking'])->name('book.store');
+        Route::get('/appointments', [PortalController::class, 'appointments'])->name('appointments');
+        Route::post('/appointments/{appointment}/cancel', [PortalController::class, 'cancel'])->whereNumber('appointment')->name('appointments.cancel');
+        Route::get('/records', [PortalController::class, 'records'])->name('records');
+        Route::get('/records/summary.pdf', [PortalController::class, 'recordsPdf'])->name('records.pdf');
+    });
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', [AdminController::class, 'users'])->name('users.index');               // FR-08
         Route::post('/users/{user}/approve', [AdminController::class, 'approve'])->name('users.approve');

@@ -4,7 +4,7 @@
 > CNAS is being rebuilt as a **Laravel 13** app on **XAMPP's MySQL (MariaDB)**, following our SRS, SDD v1.1 and the build plan.
 > The old browser-only prototype is kept in [`prototype/`](prototype/README.md) as the reference for look and behaviour.
 
-**Build status:** steps 0 (project setup), 1 (accounts and roles) and 2 (shared base) are done. Step 1 covers sign-up with role, email verification, admin approval, 5-attempt lockout, password reset, idle timeout, a menu per role, user management and the audit log. Step 2 adds every SDD table, a model for each, the demo data, and empty analysis and service classes with their method names, so the team can split steps 3–6. Menu items for later steps are shown greyed out with their step number.
+**Build status:** steps 0 to 6 are done: setup, accounts and roles, the shared base, notes and analysis, feedback and admin pages, the mock EHR and forum, and the patient features. Step 7 (test and deploy) is next.
 
 ---
 
@@ -78,13 +78,14 @@ To rebuild the database from zero: `php artisan migrate:fresh --seed`.
 
 | Data | Where it comes from |
 |---|---|
-| 7 patients with allergies | The prototype's patient refs. The MRN is the ref without "PT-20" and the dash: PT-2024-0891 is MRN `240891`. None is linked to an account yet (step 6). |
+| 7 patients with allergies | The prototype's patient refs. The MRN is the ref without "PT-20" and the dash: PT-2024-0891 is MRN `240891`. None is linked to an account: link Jordan Taylor on Patient accounts to try linking (FR-47). |
 | 6 clinical notes | The prototype's sample notes, in `database/seeders/data/notes`. The seeder runs the real analysis engine on each one, so their findings, vital signs and alerts come from the text. |
 | About 90 dictionary terms with abbreviations | The terms in the demo notes and the SDD's worked example, with ICD-10 codes. "Salbutamol" and "Panadol" are left out on purpose for the "Add to dictionary" demo (step 4). |
 | 19 settings | `config/cnas.php`: session timeout, upload size, allowed file types, OCR, alert thresholds. The admin changes them on System settings. |
 | 4 analysis ratings | The prototype's feedback, from Dr. Mitchell, Dr. Chen and Nurse Rodriguez. The low one names Salbutamol and Panadol. |
 | 5 forum threads | The prototype's forum |
-| Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots |
+| Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots. Doctors change theirs on My schedule. |
+| Appointments | None: the prototype has none. Book one as Jordan Taylor, or as a doctor with "Book for a patient". |
 | "Mock EHR" API client | Its key is `CNAS_DEMO_API_KEY` in `.env` (default `cnas-demo-ehr-key`). Only a hash is stored. |
 
 ### Try the FHIR API
@@ -116,8 +117,8 @@ The project uses Laravel's standard layout.
 |---|---|
 | `app/Models` | One Eloquent model per SDD table |
 | `app/Analysis` | The SDD's analysis engine (step 3). It reads the dictionary again before every note, so a word added on Feedback review or Dictionary is found in the next note analysed. |
-| `app/Services` | AuditLogger, SettingsService, DocumentReader, OcrService, MlEntityClient, DictionaryService, AnalyticsService, ReportBuilder and ReportExporter (PDF with dompdf, CSV, Excel with PhpSpreadsheet). FhirMapper (FHIR R4 to and from CNAS tables). |
-| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze, `Api/FhirController` serves the FHIR API and the Mock EHR page |
+| `app/Services` | AuditLogger, SettingsService, DocumentReader, OcrService, MlEntityClient, DictionaryService, AnalyticsService, ReportBuilder and ReportExporter (PDF with dompdf, CSV, Excel with PhpSpreadsheet). FhirMapper (FHIR R4 to and from CNAS tables). AppointmentService (free times, booking, cancelling) and PatientRecordService (what a patient sees in the portal). |
+| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze, `Api/FhirController` serves the FHIR API and the Mock EHR page, `AppointmentController` the staff appointments and schedule, `PatientAccountController` account linking, and `PortalController` the patient portal |
 | `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, and ApiKey for the FHIR API |
 | `app/View/Components` | `AppLayout` and `GuestLayout`, the two page layouts |
 | `database/migrations` | One file per table |

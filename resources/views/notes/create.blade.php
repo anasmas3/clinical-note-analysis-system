@@ -13,10 +13,19 @@
 
     @include('partials.form-errors')
 
+    @if ($appointment)
+        <div class="alert alert-info" role="status">
+            <div class="alert-content">For the appointment of {{ $appointment->patientName() }} on {{ $appointment->when() }}: {{ $appointment->reason }}</div>
+        </div>
+    @endif
+
     <div class="card" style="max-width: 900px;">
         <div class="card-body">
             <form method="POST" action="{{ route('notes.store') }}" enctype="multipart/form-data" data-note-form>
                 @csrf
+                @if ($appointment)
+                    <input type="hidden" name="appointment_id" value="{{ $appointment->id }}">
+                @endif
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="patient_id" class="form-label">Patient <span class="required">*</span></label>

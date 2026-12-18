@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Analysis\NoteAnalyzer;
 use App\Analysis\SectionDetector;
+use App\Models\Appointment;
 use App\Models\ClinicalNote;
 use App\Models\NoteFile;
 use App\Models\Patient;
@@ -40,9 +41,13 @@ class NoteController extends Controller
 
     public function create(Request $request, OcrService $ocr): View
     {
+        // FR-52: a doctor can start the note from an appointment with a linked patient
+        $appointment = $request->filled('appointment') ? $this->appointmentFor($request, $request->integer('appointment')) : null;
+
         return view('notes.create', [
             'patients' => Patient::orderBy('last_name')->orderBy('first_name')->get(),
-            'selected' => $request->integer('patient') ?: null,
+            'selected' => $appointment?->patient_id ?? ($request->integer('patient') ?: null),
+            'appointment' => $appointment,
             'ocrAvailable' => $ocr->isAvailable(),
             'maxMb' => $this->settings->int('max_upload_mb'),
             'fileTypes' => $this->settings->allowedFileTypes(),
@@ -57,6 +62,7 @@ class NoteController extends Controller
             'patient_id' => ['required', 'exists:patients,id'],
             'note_type' => ['required', Rule::in(ClinicalNote::TYPES)],
             'input' => ['required', Rule::in(['typed', 'upload'])],
+            'appointment_id' => ['nullable', 'integer'],
             'raw_text' => ['required_if:input,typed', 'nullable', 'string', 'max:100000'],
             'file' => ['required_if:input,upload', 'nullable', 'file',
                 'max:'.($this->settings->int('max_upload_mb') * 1024),
@@ -67,6 +73,13 @@ class NoteController extends Controller
             'file.max' => 'The file is larger than '.$this->settings->int('max_upload_mb').' MB.',
             'file.mimes' => 'Upload '.$this->settings->fileTypesSentence().'.',
         ]);
+
+        if (! empty($data['appointment_id'])) {
+            $appointment = $this->appointmentFor($request, (int) $data['appointment_id']);
+            if ($appointment->patient_id !== (int) $data['patient_id']) {
+                return back()->withInput()->withErrors(['patient_id' => 'This note is for the appointment of '.$appointment->patientName().'. Choose that patient.']);
+            }
+        }
 
         $file = $data['input'] === 'upload' ? $request->file('file') : null;
         $ocrResult = null;
@@ -87,6 +100,7 @@ class NoteController extends Controller
                 'patient_id' => $data['patient_id'],
                 'author_id' => $request->user()->id,
                 'note_type' => $data['note_type'],
+                'appointment_id' => $data['appointment_id'] ?? null,
                 'raw_text' => $text,
                 'status' => ClinicalNote::STATUS_DRAFT,
             ]);
@@ -231,5 +245,14 @@ class NoteController extends Controller
         }
 
         return redirect()->route('notes.review', $note)->with('status', $message);
+    }
+
+    /** The doctor's own appointment, with a linked patient, that a note can start from (FR-52). */
+    private function appointmentFor(Request $request, int $id): Appointment
+    {
+        $appointment = Appointment::with(['patient', 'patientUser'])->where('doctor_id', $request->user()->id)->findOrFail($id);
+        abort_unless($appointment->patient_id && $appointment->status !== 'cancelled', 404);
+
+        return $appointment;
     }
 }

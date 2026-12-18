@@ -29,7 +29,8 @@ class Navigation
                     ['label' => 'Admin Dashboard', 'route' => 'dashboard', 'icon' => 'grid'],
                     ['label' => 'User Management', 'route' => 'admin.users.index', 'icon' => 'users'],
                     ['label' => 'Note Submissions', 'route' => 'admin.notes.index', 'icon' => 'notes'],
-                    ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar', 'step' => 6],
+                    ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar'],
+                    ['label' => 'Patient Accounts', 'route' => 'patient-accounts.index', 'icon' => 'link'],
                     ['label' => 'System Settings', 'route' => 'admin.settings', 'icon' => 'settings'],
                 ],
                 'Analytics & Quality' => [
@@ -50,7 +51,11 @@ class Navigation
                     ['label' => 'New Note', 'route' => 'notes.create', 'icon' => 'upload'],
                     ['label' => 'Alerts', 'route' => 'alerts.index', 'icon' => 'bell'],
                     ['label' => 'Search', 'route' => 'search', 'icon' => 'search'],
-                    ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar', 'step' => 6],
+                    ],
+                'Appointments' => [
+                    ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar'],
+                    ['label' => 'My Schedule', 'route' => 'schedule', 'icon' => 'calendar-check'],
+                    ['label' => 'Patient Accounts', 'route' => 'patient-accounts.index', 'icon' => 'link'],
                 ],
                 'Reports & Collaboration' => [
                     ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report'],
@@ -72,9 +77,9 @@ class Navigation
             Role::PATIENT => [
                 'My Portal' => [
                     ['label' => 'Overview', 'route' => 'dashboard', 'icon' => 'grid'],
-                    ['label' => 'Book Appointment', 'route' => 'portal.book', 'icon' => 'calendar', 'step' => 6],
-                    ['label' => 'My Appointments', 'route' => 'portal.appointments', 'icon' => 'calendar-check', 'step' => 6],
-                    ['label' => 'My Records', 'route' => 'portal.records', 'icon' => 'records', 'step' => 6],
+                    ['label' => 'Book Appointment', 'route' => 'portal.book', 'icon' => 'calendar'],
+                    ['label' => 'My Appointments', 'route' => 'portal.appointments', 'icon' => 'calendar-check'],
+                    ['label' => 'My Records', 'route' => 'portal.records', 'icon' => 'records'],
                 ],
             ],
             default => [],
