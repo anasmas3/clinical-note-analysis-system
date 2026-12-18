@@ -6,6 +6,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -185,5 +187,32 @@ class User extends Authenticatable implements MustVerifyEmail
     public function reactivate(): void
     {
         $this->update(['status' => self::STATUS_ACTIVE]);
+    }
+    /** The clinic record a patient account is linked to (FR-47), if any. */
+    public function patientRecord(): HasOne
+    {
+        return $this->hasOne(Patient::class, 'user_id');
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ClinicalNote::class, 'author_id');
+    }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(DoctorSchedule::class, 'doctor_id');
+    }
+
+    /** Appointments with this doctor. */
+    public function doctorAppointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'doctor_id');
+    }
+
+    /** Appointments this patient booked online. */
+    public function bookedAppointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'patient_user_id');
     }
 }

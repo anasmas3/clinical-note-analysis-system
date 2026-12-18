@@ -1,0 +1,63 @@
+CARDIOLOGY CONSULTATION NOTE
+Date of Encounter: January 13, 2025
+Patient Identifier: MRN 241234
+Referring Provider: Dr. James Wilson, MD
+Consulting Cardiologist: Dr. Emily Chen, MD — Cardiology
+
+REASON FOR CONSULTATION:
+Evaluation of new-onset chest pain and shortness of breath.
+
+HISTORY OF PRESENT ILLNESS:
+45-year-old female referred for evaluation of intermittent chest pain for 3 weeks. Pain is described as substernal pressure, non-radiating, lasting 5-10 minutes, occurs with moderate exertion (climbing stairs, brisk walking), relieved by rest. Patient also reports new-onset dyspnea on exertion. Denies chest pain at rest, orthopnea, or PND. No syncope or presyncope. Denies palpitations.
+
+PAST MEDICAL HISTORY:
+1. Possible hypertension — elevated readings at primary care, not yet on medication
+2. Obesity — BMI 33.5
+3. GERD — managed with omeprazole
+4. Cholecystectomy — 2019
+
+MEDICATIONS:
+1. Omeprazole 20 mg PO daily
+2. Multivitamin daily
+3. Ibuprofen 400 mg PO PRN (uses 3-4 times weekly for chronic knee pain)
+
+ALLERGIES: No known drug allergies (NKDA)
+
+FAMILY HISTORY:
+Father: Coronary artery disease, CABG at age 58
+Mother: Type 2 Diabetes, Hypertension
+Sister: Healthy, no significant medical history
+
+SOCIAL HISTORY:
+Former smoker (quit 5 years ago, 10 pack-year history). Social alcohol use. Works as an accountant (sedentary). Married with two children.
+
+PHYSICAL EXAMINATION:
+Vitals: BP 148/92 mmHg, HR 88 bpm, RR 18, Temp 98.2 F, SpO2 97%, BMI 33.5
+General: Mildly anxious-appearing female, NAD
+Cardiovascular: RRR, S1/S2 normal, no S3/S4, no murmurs
+Lungs: Clear bilaterally
+Extremities: Trace bilateral ankle edema
+Neck: No JVD, no carotid bruits
+
+DIAGNOSTIC RESULTS:
+ECG: Normal sinus rhythm, no ST-T changes
+Chest X-ray: Mild cardiomegaly, no infiltrates, no effusion
+Troponin: Negative x2
+
+ASSESSMENT:
+1. Exertional chest pain — concerning for possible angina given risk factors (family history of premature CAD, former smoker, obesity, possible HTN). Need to rule out significant coronary artery disease.
+2. New hypertension — BP 148/92, needs treatment initiation.
+3. Dyspnea on exertion — likely multifactorial (deconditioning, obesity, possible cardiac).
+4. Chronic NSAID use — caution given cardiovascular risk and hypertension.
+
+PLAN:
+1. Schedule exercise stress echocardiogram within 1 week.
+2. Start Amlodipine 5 mg PO daily for hypertension.
+3. Lipid panel ordered — consider statin therapy based on results.
+4. Advise discontinuation of ibuprofen; recommend acetaminophen for pain.
+5. Cardiac risk factor modification counseling provided.
+6. Return for follow-up in 2 weeks with stress echo results.
+7. If stress echo is abnormal, will proceed with cardiac catheterization.
+
+Electronically signed by: Dr. Emily Chen, MD — Cardiology
+Date: January 13, 2025

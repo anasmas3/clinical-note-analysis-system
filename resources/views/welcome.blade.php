@@ -39,7 +39,7 @@
             <figure class="welcome-sheet" aria-label="Example of a marked clinical note">
                 <figcaption>
                     <strong>Outpatient visit</strong>
-                    <span>Patient PT-2024-0891, 12 January</span>
+                    <span>Patient MRN 240891, 12 January</span>
                 </figcaption>
                 <div class="sheet-text">
                     <p>Complains of <mark class="hl hl-symptom">occasional headaches</mark> over the past 2 months. Denies <mark class="hl hl-symptom is-negated">chest pain</mark> or shortness of breath.</p>

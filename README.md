@@ -4,7 +4,7 @@
 > CNAS is being rebuilt as a **Laravel 13** app on **XAMPP's MySQL (MariaDB)**, following our SRS, SDD v1.1 and the build plan.
 > The old browser-only prototype is kept in [`prototype/`](prototype/README.md) as the reference for look and behaviour.
 
-**Build status:** steps 0 (project setup) and 1 (accounts and roles) are done: sign-up with role, email verification, admin approval, 5-attempt lockout, password reset, idle timeout, a menu per role, user management and the audit log. Menu items for later steps are shown greyed out with their step number.
+**Build status:** steps 0 (project setup), 1 (accounts and roles) and 2 (shared base) are done. Step 1 covers sign-up with role, email verification, admin approval, 5-attempt lockout, password reset, idle timeout, a menu per role, user management and the audit log. Step 2 adds every SDD table, a model for each, the demo data, and empty analysis and service classes with their method names, so the team can split steps 3–6. Menu items for later steps are shown greyed out with their step number.
 
 ---
 
@@ -68,6 +68,20 @@ To rebuild the database from zero: `php artisan migrate:fresh --seed`.
 
 **Emails on a laptop** (verification, password reset) are not sent. Laravel writes them to `storage/logs/laravel.log`; open that file and copy the link.
 
+### Demo data
+
+`migrate --seed` also loads fictional demo data (NFR-09). Every seeder can run again without making duplicates.
+
+| Data | Where it comes from |
+|---|---|
+| 7 patients with allergies | The prototype's patient refs. The MRN is the ref without "PT-20" and the dash: PT-2024-0891 is MRN `240891`. None is linked to an account yet (step 6). |
+| 6 clinical notes | The prototype's sample notes, in `database/seeders/data/notes`. They load as **drafts**: the analysis engine analyses them in step 3. |
+| About 90 dictionary terms with abbreviations | The terms in the demo notes and the SDD's worked example, with ICD-10 codes. "Salbutamol" and "Panadol" are left out on purpose for the "Add to dictionary" demo (step 4). |
+| 14 settings | `config/cnas.php`: session timeout, upload size, OCR, alert thresholds |
+| 5 forum threads | The prototype's forum |
+| Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots |
+| "Mock EHR" API client | Its key is `CNAS_DEMO_API_KEY` in `.env` (default `cnas-demo-ehr-key`). Only a hash is stored. |
+
 ### Run the tests
 
 ```
@@ -85,13 +99,13 @@ The project uses Laravel's standard layout.
 | Folder | What lives there |
 |---|---|
 | `app/Models` | One Eloquent model per SDD table |
-| `app/Analysis` | The SDD's analysis engine (step 3) |
-| `app/Services` | DocumentReader, OcrService, ReportExporter, FhirMapper, AuditLogger, SettingsService |
+| `app/Analysis` | The SDD's analysis engine: empty classes with their method names, filled in step 3 |
+| `app/Services` | AuditLogger, SettingsService; DocumentReader, OcrService, MlEntityClient, ReportExporter, FhirMapper stay empty until their step |
 | `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze |
 | `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, ApiKey (step 1 onwards) |
 | `app/View/Components` | `AppLayout` and `GuestLayout`, the two page layouts |
 | `database/migrations` | One file per table |
-| `database/seeders` | Demo data from `prototype/assets/js/mock-data.js` (step 2) |
+| `database/seeders` | Demo data from `prototype/assets/js/mock-data.js` |
 | `resources/views` | Blade templates: `layouts/`, `auth/`, `components/`, `profile/` |
 | `public/assets` | The prototype's CSS and fonts, plus `css/sky.css`, the "sky glass" theme loaded last, which gives every page its look |
 | `routes/web.php` | Every page address and who may open it |

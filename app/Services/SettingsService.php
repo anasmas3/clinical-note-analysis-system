@@ -17,7 +17,7 @@ class SettingsService
     {
         $this->values ??= SystemSetting::pluck('setting_value', 'setting_key')->all();
 
-        return $this->values[$key] ?? config("cnas.settings.$key", $default);
+        return $this->values[$key] ?? config("cnas.settings.$key.default", $default);
     }
 
     public function int(string $key): int

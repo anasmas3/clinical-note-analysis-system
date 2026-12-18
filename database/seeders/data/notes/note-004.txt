@@ -1,0 +1,9 @@
+DATE: 2025-01-14 | PATIENT: MRN 240445
+CLINIC: PULMONARY & SLEEP MEDICINE
+
+CHIEF COMPLAINT: Follow-up for severe asthma and persistent nocturnal cough.
+HPI: Pt reports 3 exacerbations in past 6 mos. Uses Albuterol MDI 4-6x weekly.
+MEDS: Fluticasone/Salmeterol 250/50 mcg BID, Montelukast 10mg QHS, Albuterol PRN.
+ALLERGIES: Aspirin (causes bronchospasm — Samter's triad suspect).
+EXAM: Wheezing noted bilaterally at lung bases. FEV1 64% predicted.
+PLAN: Step up to high-dose ICS-LABA. Add tiotropium Respimat. Allergy referral.
