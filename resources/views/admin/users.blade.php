@@ -31,11 +31,11 @@
         </div>
     @endif
 
-    <div class="card mb-lg">
-        <div class="card-body" style="padding: var(--space-md);">
+    <div class="filter-panel">
+        <div>
             <form method="GET" action="{{ route('admin.users.index') }}" class="search-bar">
                 <div class="search-input-wrapper">
-                    <span class="search-icon" aria-hidden="true">🔍</span>
+                    <span class="search-icon"><x-icon name="search" /></span>
                     <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" class="form-input" placeholder="Search by name or email" aria-label="Search by name or email">
                 </div>
                 <div class="filter-group">
@@ -63,7 +63,7 @@
     <div class="card">
         <div class="card-header">
             <h3>Accounts</h3>
-            <span class="text-small text-secondary">{{ $users->total() }} {{ Str::plural('account', $users->total()) }}</span>
+            <span class="badge badge-neutral">{{ $users->total() }} {{ Str::plural('account', $users->total()) }}</span>
         </div>
         <div class="table-container" style="border: none;">
             <table class="data-table">
@@ -82,8 +82,13 @@
                         @php $isMe = $user->is(Auth::user()); @endphp
                         <tr>
                             <td>
-                                <strong>{{ $user->full_name }}</strong>@if ($isMe) <span class="text-xs text-secondary">(you)</span>@endif
-                                <div class="text-xs text-secondary">{{ $user->email }}</div>
+                                <div class="person">
+                                    <span class="avatar avatar-sm" aria-hidden="true">{{ $user->initials() }}</span>
+                                    <div>
+                                        <div class="person-name">{{ $user->full_name }}@if ($isMe) <span class="person-sub">(you)</span>@endif</div>
+                                        <div class="person-sub">{{ $user->email }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>
                                 @if ($isMe || $user->isPatient())

@@ -1,4 +1,4 @@
-<x-guest-layout title="Verify Email" heading="Verify Your Email">
+<x-guest-layout title="Verify Email" heading="Check your email">
     <p class="text-small text-secondary" style="margin-bottom: var(--space-md);">
         We sent a verification link to your email address. Click it to continue.
         If you didn't get the email, we can send another.

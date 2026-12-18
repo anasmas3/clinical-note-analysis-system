@@ -1,24 +1,24 @@
-{{-- Login page. Step 1 changes the email field to "username or email" and adds lockout (FR-04). --}}
-<x-guest-layout title="Login" heading="Sign In to CNAS" subheading="Clinical Note Analysis System Portal">
+{{-- Login page (FR-04): email and password, with a 5-attempt lockout. --}}
+<x-guest-layout title="Login" heading="Welcome back" subheading="Log in to CNAS with your work email.">
     <x-auth-session-status :status="session('status')" />
 
     @if (config('cnas.show_demo_accounts'))
         <div class="demo-credentials-box">
-            <h4>Demo accounts (fictional, click to fill in):</h4>
+            <h4>Try a demo account</h4>
             <div class="demo-quick-buttons">
                 @foreach ([
-                    ['Dr. Sarah Mitchell', 'Doctor', 'badge-primary', 'sarah.mitchell@hospital.demo'],
-                    ['James Rodriguez, RN', 'Nurse', 'badge-teal', 'james.rodriguez@hospital.demo'],
-                    ['Jordan Taylor', 'Patient', 'badge-info', 'jordan.taylor@hospital.demo'],
-                    ['Alex Vance', 'Admin', 'badge-warning', 'admin@hospital.demo'],
-                ] as [$demoName, $demoRole, $demoBadge, $demoEmail])
+                    ['Dr. Sarah Mitchell', 'Doctor', 'SM', 'sarah.mitchell@hospital.demo'],
+                    ['James Rodriguez, RN', 'Nurse', 'JR', 'james.rodriguez@hospital.demo'],
+                    ['Jordan Taylor', 'Patient', 'JT', 'jordan.taylor@hospital.demo'],
+                    ['Alex Vance', 'Admin', 'AV', 'admin@hospital.demo'],
+                ] as [$demoName, $demoRole, $demoInitials, $demoEmail])
                     <button type="button" class="demo-quick-btn" data-email="{{ $demoEmail }}">
-                        <span><strong>{{ $demoName }}</strong> ({{ $demoRole }})</span>
-                        <span class="badge {{ $demoBadge }}">{{ $demoRole }}</span>
+                        <span class="avatar" aria-hidden="true">{{ $demoInitials }}</span>
+                        <span><strong>{{ $demoName }}</strong><small>{{ $demoRole }}</small></span>
                     </button>
                 @endforeach
             </div>
-            <div class="form-hint">All demo accounts use the password <code>{{ \Database\Seeders\DemoUserSeeder::PASSWORD }}</code></div>
+            <div class="form-hint">Fictional accounts. Click one to fill in the form; they all use the password <code>{{ \Database\Seeders\DemoUserSeeder::PASSWORD }}</code>.</div>
         </div>
     @endif
 
@@ -49,11 +49,11 @@
             </label>
         </div>
 
-        <x-primary-button class="btn-block btn-lg" style="margin-top: var(--space-md);">Login</x-primary-button>
+        <x-primary-button class="btn-block btn-lg" style="margin-top: 8px;">Log in</x-primary-button>
     </form>
 
-    <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
-        Don't have an account? <a href="{{ route('register') }}"><strong>Sign Up</strong></a>
+    <div class="auth-switch">
+        New to CNAS? <a href="{{ route('register') }}"><strong>Create an account</strong></a>
     </div>
 
     @if (config('cnas.show_demo_accounts'))

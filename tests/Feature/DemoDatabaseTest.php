@@ -56,7 +56,8 @@ class DemoDatabaseTest extends TestCase
 
         $note = $patient->notes->first();
         $this->assertSame('Dr. Sarah Mitchell', $note->author->full_name);
-        $this->assertSame(ClinicalNote::STATUS_DRAFT, $note->status);
+        $this->assertSame(ClinicalNote::STATUS_ANALYZED, $note->status, 'the seeder runs the analysis engine on each demo note');
+        $this->assertTrue($note->entities()->where('entity_text', 'Lisinopril')->where('value', '20')->exists());
         $this->assertStringContainsString('MRN 240891', $note->raw_text);
         $this->assertStringContainsString('Lisinopril 20 mg PO daily', $note->raw_text);
     }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Analysis\NoteAnalyzer;
 use App\Models\ClinicalNote;
 use App\Models\Patient;
 use App\Models\User;
@@ -9,8 +10,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * The prototype's six sample notes (texts in data/notes, from mock-data.js).
- * They load as drafts: the analysis engine (step 3) analyses them, so no
- * made-up findings are stored. The prototype's NOTE-007 was only a
+ * Each note is saved as a draft and then analysed by the real engine, so
+ * every finding, vital sign and alert in the demo comes from the note text. The prototype's NOTE-007 was only a
  * "failed analysis" placeholder, not a note, so it is left out.
  */
 class NoteSeeder extends Seeder
@@ -25,7 +26,7 @@ class NoteSeeder extends Seeder
         ['note-006.txt', '240667', 'sarah.mitchell@hospital.demo', 'progress', '2025-01-14 13:45:00'],
     ];
 
-    public function run(): void
+    public function run(NoteAnalyzer $analyzer): void
     {
         foreach (self::NOTES as [$file, $mrn, $email, $type, $at]) {
             $patientId = Patient::where('mrn', $mrn)->value('id');
@@ -40,6 +41,8 @@ class NoteSeeder extends Seeder
                 'created_at' => $at,
                 'updated_at' => $at,
             ])->save();
+
+            $analyzer->analyze($note->fresh('patient.allergies'));
         }
     }
 }

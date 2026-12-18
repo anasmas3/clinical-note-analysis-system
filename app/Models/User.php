@@ -91,6 +91,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole(Role::PATIENT);
     }
 
+    /** The name to greet the user by: "Dr. Sarah Mitchell" gives "Sarah", "James Rodriguez, RN" gives "James". */
+    public function firstName(): string
+    {
+        $name = trim(preg_replace('/^Dr\.?\s+/i', '', explode(',', $this->full_name)[0]));
+
+        return explode(' ', $name)[0] ?: $this->full_name;
+    }
+
     public function initials(): string
     {
         $words = preg_split('/\s+/', trim(preg_replace('/^Dr\.?\s+/i', '', $this->full_name)));

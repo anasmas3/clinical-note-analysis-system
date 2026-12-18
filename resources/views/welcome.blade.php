@@ -8,7 +8,7 @@
     <main class="welcome-page">
         <header class="welcome-nav">
             <a class="welcome-brand" href="{{ url('/') }}" aria-label="CNAS home">
-                <span class="welcome-brand-mark" aria-hidden="true">CN</span>
+                <span class="welcome-brand-mark" aria-hidden="true"><x-icon name="mark" /></span>
                 <span class="welcome-brand-name">CNAS <span>Clinical Note Analysis System</span></span>
             </a>
             <nav class="welcome-nav-links" aria-label="Account">

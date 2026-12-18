@@ -13,6 +13,10 @@ return [
     // Only its SHA-256 hash is stored in api_clients. Change it outside the course demo.
     'demo_api_key' => env('CNAS_DEMO_API_KEY', 'cnas-demo-ehr-key'),
 
+    // The Tesseract OCR program (SDD 5.2). "tesseract" works when it is on the PATH;
+    // on Windows it is usually C:\Program Files\Tesseract-OCR\tesseract.exe.
+    'tesseract_path' => env('CNAS_TESSERACT_PATH', 'tesseract'),
+
     /*
      * Values the Admin can change on the Settings page (FR-10). A row with the same
      * key in system_settings overrides the default here; SettingsSeeder writes them.
@@ -34,6 +38,10 @@ return [
         'temp_fever_c' => ['default' => 38.0, 'description' => 'Temperature (°C) at or above which a fever alert is raised.'],
         'hr_low' => ['default' => 50, 'description' => 'Heart rate (bpm) below which an alert is raised.'],
         'hr_high' => ['default' => 120, 'description' => 'Heart rate (bpm) above which an alert is raised.'],
+        'rr_low' => ['default' => 10, 'description' => 'Respiratory rate (/min) below which it is marked abnormal.'],
+        'rr_high' => ['default' => 24, 'description' => 'Respiratory rate (/min) above which it is marked abnormal.'],
+        'glucose_low' => ['default' => 70, 'description' => 'Blood glucose (mg/dL) below which it is marked abnormal.'],
+        'glucose_high' => ['default' => 180, 'description' => 'Blood glucose (mg/dL) above which it is marked abnormal.'],
     ],
 
 ];

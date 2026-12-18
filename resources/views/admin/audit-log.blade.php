@@ -7,8 +7,8 @@
         </div>
     </div>
 
-    <div class="card mb-lg">
-        <div class="card-body" style="padding: var(--space-md);">
+    <div class="filter-panel">
+        <div>
             <form method="GET" action="{{ route('admin.audit-log') }}" class="search-bar">
                 <div class="filter-group">
                     <select name="user_id" class="form-select" aria-label="Filter by user">

@@ -11,13 +11,15 @@
         <div class="main-content">
             <header class="topbar">
                 <div class="topbar-left">
-                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-controls="sidebar" aria-expanded="false">☰</button>
-                    <div class="topbar-breadcrumb">
-                        <a href="{{ route('dashboard') }}" class="topbar-breadcrumb-link">CNAS</a>
-                        <span class="topbar-breadcrumb-sep">/</span>
-                        <span class="topbar-breadcrumb-current">{{ $title ?? 'Dashboard' }}</span>
-                    </div>
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open the menu" aria-controls="sidebar" aria-expanded="false"><x-icon name="menu" /></button>
                 </div>
+                <a href="{{ route('profile.edit') }}" class="account-pill" title="My profile">
+                    <span class="account-pill-text">
+                        <span class="account-pill-name">{{ Auth::user()->full_name }}</span>
+                        <span class="account-pill-role">{{ Auth::user()->role->label() }}</span>
+                    </span>
+                    <span class="avatar">{{ Auth::user()->initials() }}</span>
+                </a>
             </header>
 
             <main class="page-content">
@@ -34,7 +36,7 @@
 
     @inject('settings', 'App\Services\SettingsService')
     <div id="idleWarning" class="alert alert-warning" role="alert" hidden
-         style="position: fixed; bottom: var(--space-md); right: var(--space-md); max-width: 360px; z-index: 1000; box-shadow: var(--shadow-lg);">
+         style="position: fixed; bottom: 16px; right: 16px; max-width: 360px; z-index: 1000; box-shadow: var(--shadow-lg);">
         <div class="alert-content">You will be logged out in 1 minute because of inactivity. Click anywhere on the page to stay logged in.</div>
     </div>
 

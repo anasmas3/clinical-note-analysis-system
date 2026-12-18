@@ -1,4 +1,4 @@
-<x-guest-layout title="Reset Password" heading="Choose a New Password">
+<x-guest-layout title="Reset Password" heading="Choose a new password">
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

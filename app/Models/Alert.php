@@ -26,6 +26,12 @@ class Alert extends Model
         $query->whereNull('acknowledged_at');
     }
 
+    /** High first, then medium, then low; newest first within each (FR-32). */
+    public function scopeMostSevereFirst(Builder $query): void
+    {
+        $query->orderByRaw("CASE severity WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END")->latest('id');
+    }
+
     public function isOpen(): bool
     {
         return $this->acknowledged_at === null;

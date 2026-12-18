@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alert;
 use App\Models\AuditLog;
+use App\Models\ClinicalNote;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -30,6 +32,12 @@ class DashboardController extends Controller
             return view('dashboards.patient');
         }
 
-        return view('dashboards.clinical');
+        return view('dashboards.clinical', [
+            'myAnalysed' => ClinicalNote::where('author_id', $user->id)->whereIn('status', [ClinicalNote::STATUS_ANALYZED, ClinicalNote::STATUS_REVIEWED])->count(),
+            'openAlerts' => Alert::open()->count(),
+            'highAlerts' => Alert::open()->where('severity', 'high')->count(),
+            'toReview' => ClinicalNote::where('status', ClinicalNote::STATUS_ANALYZED)->count(),
+            'recentNotes' => ClinicalNote::with(['patient', 'author'])->latest('updated_at')->limit(6)->get(),
+        ]);
     }
 }
