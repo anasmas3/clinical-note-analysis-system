@@ -11,11 +11,19 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Load the demo data: php artisan migrate --seed (or migrate:fresh --seed).
+     * Every seeder can run again without making duplicates.
      */
     public function run(): void
     {
         $this->call([
             DemoUserSeeder::class,
+            SettingsSeeder::class,
+            DictionarySeeder::class,
+            PatientSeeder::class,
+            NoteSeeder::class,
+            ForumSeeder::class,
+            ScheduleSeeder::class,
+            ApiClientSeeder::class,
         ]);
     }
 }

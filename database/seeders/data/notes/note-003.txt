@@ -1,0 +1,53 @@
+EMERGENCY DEPARTMENT ENCOUNTER
+Date & Time: January 14, 2025 — 02:15 AM
+Patient Identifier: MRN 250056
+Treating Physician: Dr. Sarah Mitchell, MD
+Triage Nurse: James Rodriguez, RN
+
+CHIEF COMPLAINT:
+Severe right lower quadrant abdominal pain and vomiting for 6 hours.
+
+HISTORY OF PRESENT ILLNESS:
+32-year-old female presents to the ED with acute onset of severe right lower quadrant abdominal pain beginning approximately 6 hours ago. Pain is sharp, constant, rated 8/10, worsened by movement. Associated with nausea and 3 episodes of non-bloody, non-bilious vomiting. Patient reports low-grade fever at home. Denies diarrhea. Last menstrual period was 2 weeks ago, regular. Denies vaginal bleeding or discharge. No urinary symptoms.
+
+PAST MEDICAL HISTORY:
+No significant past medical history.
+No prior surgeries.
+
+MEDICATIONS: Oral contraceptives
+
+ALLERGIES: Codeine — causes severe nausea and vomiting
+
+PHYSICAL EXAMINATION:
+Vitals: BP 118/76 mmHg, HR 102 bpm, RR 20, Temp 100.8 F (38.2 C), SpO2 99%
+General: Young female in obvious acute distress, guarding abdomen
+Abdomen: Markedly tender RLQ with rebound tenderness and involuntary guarding. Positive McBurney's point tenderness. Positive Rovsing's sign. Decreased bowel sounds.
+Pelvic: Deferred — no vaginal bleeding noted.
+
+LABORATORY RESULTS:
+WBC: 14,200/uL (elevated, leukocytosis)
+Hemoglobin: 13.8 g/dL
+Platelets: 245,000/uL
+CRP: 48 mg/L (elevated inflammatory marker)
+Urine hCG: Negative (pregnancy ruled out)
+Urinalysis: Normal, no pyuria
+
+IMAGING:
+CT Abdomen and Pelvis with IV contrast: Acute appendicitis with periappendiceal fat stranding. Appendix dilated to 11 mm. No appendicolith. No perforation. No abscess.
+
+ASSESSMENT:
+Acute uncomplicated appendicitis with localized peritonitis.
+
+PLAN:
+1. Strict NPO status
+2. IV fluid resuscitation — Normal Saline 1000 mL bolus, then 125 mL/hr
+3. Pain & symptom control: Morphine 4 mg IV, Ondansetron 4 mg IV
+4. Pre-operative IV antibiotics: Piperacillin/Tazobactam 3.375 g IV initiated
+5. Emergent General Surgery consultation — Dr. Anderson notified
+6. Consented for urgent laparoscopic appendectomy
+7. Pre-op blood bank type and screen verified
+
+DISPOSITION: Admitted to Surgical Service for immediate OR transfer.
+
+Electronically signed by: Dr. Sarah Mitchell, MD
+Date: January 14, 2025

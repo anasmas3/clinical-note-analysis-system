@@ -1,0 +1,92 @@
+CLINICAL NOTE — Comprehensive Outpatient Evaluation
+Date of Encounter: January 12, 2025
+Patient Identifier: MRN 240891
+Attending Physician: Dr. Sarah Mitchell, MD — Internal Medicine
+
+CHIEF COMPLAINT:
+Patient presents for annual physical examination. Reports feeling generally well.
+Complains of occasional headaches over the past 2 months, approximately 2-3 times per week.
+Also notes mild fatigue in the afternoons.
+
+HISTORY OF PRESENT ILLNESS:
+58-year-old male presenting for routine annual exam. Patient reports occasional tension-type headaches, typically in the bilateral temporal regions, rated 4/10, relieved by acetaminophen. Denies visual changes, nausea, or aura. Reports mild afternoon fatigue but denies excessive daytime sleepiness. Sleep quality is described as fair, averaging 6 hours per night. No recent weight changes. Appetite is good.
+
+PAST MEDICAL HISTORY:
+1. Essential Hypertension — diagnosed 2018, controlled on current medications
+2. Type 2 Diabetes Mellitus — diagnosed 2020, managed with oral hypoglycemics
+3. Hyperlipidemia — diagnosed 2019
+4. Appendectomy — 2005
+5. Right knee arthroscopy — 2015
+
+MEDICATIONS:
+1. Lisinopril 20 mg PO daily
+2. Metformin 1000 mg PO twice daily
+3. Atorvastatin 40 mg PO daily at bedtime
+4. Aspirin 81 mg PO daily
+5. Acetaminophen 500 mg PO PRN for headaches
+
+ALLERGIES:
+1. Penicillin — causes rash and hives
+2. Sulfa drugs — causes severe GI upset and nausea
+
+FAMILY HISTORY:
+Mother: Breast cancer (diagnosed age 62), Hypertension
+Father: Myocardial infarction (age 65, deceased), Type 2 Diabetes
+Brother: Hyperlipidemia
+Patient has no personal history of cancer.
+
+SOCIAL HISTORY:
+Non-smoker. Occasional alcohol use (1-2 drinks per week). Retired engineer. Lives with spouse. Exercises 3 times per week (walking 30 minutes). Denies illicit drug use.
+
+REVIEW OF SYSTEMS:
+General: Mild fatigue, no fever, no weight loss
+HEENT: Occasional headaches as noted, denies vision changes, no hearing loss
+Cardiovascular: Denies chest pain, palpitations, or edema
+Respiratory: Denies cough, shortness of breath, or wheezing
+GI: Denies nausea, vomiting, diarrhea, or constipation
+GU: Denies dysuria, frequency, or urgency
+MSK: Occasional right knee stiffness, no joint swelling
+Neuro: Denies numbness, tingling, or weakness
+Psych: Denies depression or anxiety
+
+PHYSICAL EXAMINATION:
+Vitals: BP 138/82 mmHg, HR 76 bpm, RR 16, Temp 98.4 F, SpO2 98%, BMI 27.8
+General: Well-appearing male, no acute distress
+HEENT: PERRLA, EOMI, TMs clear, oropharynx normal
+Neck: No lymphadenopathy, no thyromegaly, no JVD
+Cardiovascular: RRR, no murmurs, gallops, or rubs
+Lungs: Clear to auscultation bilaterally
+Abdomen: Soft, non-tender, non-distended, normal bowel sounds
+Extremities: No edema, pulses 2+ bilaterally
+Neuro: Alert and oriented x4, CN II-XII intact, strength 5/5 all extremities
+
+LABORATORY RESULTS:
+HbA1c: 7.2% (target <7.0%)
+Fasting Glucose: 142 mg/dL (elevated)
+Total Cholesterol: 198 mg/dL
+LDL: 112 mg/dL (target <100 mg/dL)
+HDL: 48 mg/dL
+Triglycerides: 190 mg/dL (elevated)
+BUN: 18 mg/dL
+Creatinine: 1.1 mg/dL
+eGFR: 72 mL/min (mildly reduced)
+CBC: Within normal limits
+TSH: 2.4 mIU/L (normal)
+
+ASSESSMENT AND PLAN:
+1. Essential Hypertension — borderline controlled. BP 138/82 today. Continue Lisinopril 20 mg daily. Reinforce dietary modifications (DASH diet). Recheck BP in 4 weeks. Consider increasing dose if BP remains above target.
+
+2. Type 2 Diabetes Mellitus — suboptimally controlled. HbA1c 7.2%, fasting glucose 142 mg/dL. Continue Metformin 1000 mg BID. Reinforce dietary counseling and exercise. Consider adding a second agent if HbA1c remains above 7% at next visit. Repeat HbA1c in 3 months.
+
+3. Hyperlipidemia — LDL above target. Continue Atorvastatin 40 mg daily. Discuss dietary changes. Repeat lipid panel in 3 months.
+
+4. Tension headaches — likely related to stress and poor sleep. Recommend sleep hygiene measures, aim for 7-8 hours nightly. Continue acetaminophen PRN. If headaches worsen or change in character, refer to Neurology.
+
+5. Reduced eGFR (72 mL/min) — likely related to diabetes and hypertension. Monitor renal function every 6 months. Ensure adequate hydration. Avoid nephrotoxic agents.
+
+6. Health maintenance — Flu vaccine administered today. Colonoscopy due (last performed 2018). Referral placed for colonoscopy. PSA screening discussed.
+
+FOLLOW-UP: Return in 3 months for diabetes and blood pressure management. Sooner if symptoms worsen.
+
+Electronically signed by: Dr. Sarah Mitchell, MD
+Date: January 12, 2025

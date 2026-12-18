@@ -1,0 +1,9 @@
+ORTHOPEDIC ASSESSMENT
+Date: January 14, 2025
+Patient: MRN 240667
+
+CHIEF COMPLAINT: Right shoulder pain for 3 months.
+HPI: 55-year-old right-hand dominant male with progressive right shoulder pain. Pain is worse with overhead activities. Denies trauma. Denies numbness or tingling.
+EXAM: Limited ROM right shoulder. Positive Neer sign. Positive Hawkins test. Strength 4/5 supraspinatus.
+ASSESSMENT: Right shoulder impingement syndrome, possible rotator cuff tear.
+PLAN: MRI right shoulder ordered. Physical therapy referral. Naproxen 500mg BID with food. Follow up with MRI results.
