@@ -6,14 +6,14 @@
 </head>
 <body>
     <div class="auth-wrapper">
-        <div class="auth-card-wide" style="max-width: 480px;">
+        <div class="auth-card-wide" style="max-width: 500px;">
             <div class="auth-header">
-                <a href="{{ url('/') }}" class="logo-badge" title="Return to Home">CN</a>
+                <a href="{{ url('/') }}" class="logo-badge" title="CNAS home"><x-icon name="mark" /></a>
                 @if ($heading)
                     <h1>{{ $heading }}</h1>
                 @endif
                 @if ($subheading)
-                    <p class="text-secondary text-small">{{ $subheading }}</p>
+                    <p>{{ $subheading }}</p>
                 @endif
             </div>
 

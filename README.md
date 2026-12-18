@@ -93,7 +93,7 @@ The project uses Laravel's standard layout.
 | `database/migrations` | One file per table |
 | `database/seeders` | Demo data from `prototype/assets/js/mock-data.js` (step 2) |
 | `resources/views` | Blade templates: `layouts/`, `auth/`, `components/`, `profile/` |
-| `public/assets` | The prototype's CSS and fonts, copied as they are |
+| `public/assets` | The prototype's CSS and fonts, plus `css/sky.css`, the "sky glass" theme loaded last, which gives every page its look |
 | `routes/web.php` | Every page address and who may open it |
 | `storage/app/private` | Uploaded note files, out of reach of the browser |
 | `tests/Feature`, `tests/Unit` | Automated tests |
@@ -112,7 +112,10 @@ The project uses Laravel's standard layout.
 
 - `title` shows in the browser tab and the top bar.
 - `styles` adds extra CSS files from `public/assets/css` (without `.css`).
-- Use the prototype's classes (`card`, `btn btn-primary`, `form-group`, `form-input`, `badge`, `alert`...). Open the matching page in `prototype/` to copy its markup.
+- Use the prototype's classes (`card`, `btn btn-primary`, `form-group`, `form-input`, `badge`, `alert`...). Open the matching page in `prototype/` to copy its markup; `sky.css` restyles them, so don't add colours or fonts of your own.
+- Dashboard-style pages put cards in `<div class="dash-grid">` with `span-3` to `span-12` (12 columns). Give a page at most one `feature-card`, the blue card, for its main action.
+- Icons: `<x-icon name="calendar" />`. The names are listed in `resources/views/components/icon.blade.php`; add new ones there. Don't use emoji as icons.
+- Write headings and buttons in sentence case ("Create an account", not "Create An Account").
 - Pages before login use `<x-guest-layout title="..." heading="..." subheading="...">`.
 
 ### Rules for the team
@@ -123,4 +126,4 @@ The project uses Laravel's standard layout.
 
 ## 4. Fonts
 
-The fonts in `public/assets/fonts` are bundled, so no internet is needed: **Atkinson Hyperlegible** for the interface and **Source Serif 4** for titles and note text. Both use the SIL Open Font License (licence files are next to the fonts).
+The fonts in `public/assets/fonts` are bundled, so no internet is needed: **Atkinson Hyperlegible** for all text, chosen for legibility. **Source Serif 4** is only used by the old prototype. Both use the SIL Open Font License (licence files are next to the fonts).

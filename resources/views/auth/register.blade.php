@@ -1,6 +1,6 @@
 {{-- Sign-up (FR-01 for Doctor, Nurse and Admin; FR-46 for patients). --}}
 @php use App\Models\Role; @endphp
-<x-guest-layout title="Sign Up" heading="Create a CNAS Account" subheading="We'll email you a link to verify your address. It is valid for 24 hours.">
+<x-guest-layout title="Sign Up" heading="Create your account" subheading="We'll email you a link to verify your address. It is valid for 24 hours.">
     <form method="POST" action="{{ route('register') }}" id="registerForm">
         @csrf
 
@@ -63,7 +63,7 @@
         <x-primary-button class="btn-block btn-lg" style="margin-top: var(--space-md);">Create account</x-primary-button>
     </form>
 
-    <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
+    <div class="auth-switch">
         Already have an account? <a href="{{ route('login') }}"><strong>Log in</strong></a>
     </div>
 

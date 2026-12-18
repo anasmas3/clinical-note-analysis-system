@@ -1,4 +1,4 @@
-<x-guest-layout title="Forgot Password" heading="Reset Your Password" subheading="Enter your email and we will send you a reset link. The link is valid for 1 hour.">
+<x-guest-layout title="Forgot Password" heading="Reset your password" subheading="Enter your email and we will send you a reset link. The link is valid for 1 hour.">
     <x-auth-session-status :status="session('status')" />
 
     <form method="POST" action="{{ route('password.email') }}">

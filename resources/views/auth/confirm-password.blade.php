@@ -1,4 +1,4 @@
-<x-guest-layout title="Confirm Password" heading="Confirm Your Password" subheading="This is a secure area. Please confirm your password before continuing.">
+<x-guest-layout title="Confirm Password" heading="Confirm your password" subheading="Enter your password again to continue.">
     <form method="POST" action="{{ route('password.confirm') }}">
         @csrf
 
