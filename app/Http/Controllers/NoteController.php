@@ -45,6 +45,8 @@ class NoteController extends Controller
             'selected' => $request->integer('patient') ?: null,
             'ocrAvailable' => $ocr->isAvailable(),
             'maxMb' => $this->settings->int('max_upload_mb'),
+            'fileTypes' => $this->settings->allowedFileTypes(),
+            'fileTypesSentence' => $this->settings->fileTypesSentence(),
         ]);
     }
 
@@ -58,12 +60,12 @@ class NoteController extends Controller
             'raw_text' => ['required_if:input,typed', 'nullable', 'string', 'max:100000'],
             'file' => ['required_if:input,upload', 'nullable', 'file',
                 'max:'.($this->settings->int('max_upload_mb') * 1024),
-                'mimes:txt,docx,pdf,jpg,jpeg,png'],
+                'mimes:'.implode(',', $this->settings->allowedFileTypes())],
         ], [
             'raw_text.required_if' => 'Type the note, or choose "Upload a file".',
             'file.required_if' => 'Choose a file to upload.',
             'file.max' => 'The file is larger than '.$this->settings->int('max_upload_mb').' MB.',
-            'file.mimes' => 'Upload a .txt, .docx or .pdf file, or a .jpg or .png scan.',
+            'file.mimes' => 'Upload '.$this->settings->fileTypesSentence().'.',
         ]);
 
         $file = $data['input'] === 'upload' ? $request->file('file') : null;
@@ -161,7 +163,7 @@ class NoteController extends Controller
     /** FR-30: the note with its highlights, summary, findings and alerts. */
     public function review(Request $request, ClinicalNote $note, SectionDetector $sections): View
     {
-        $note->load(['patient.allergies', 'author', 'files', 'alerts.acknowledgedBy', 'entities' => fn ($q) => $q->with(['term', 'verifier'])->orderBy('start_pos')]);
+        $note->load(['patient.allergies', 'author', 'files', 'alerts.acknowledgedBy', 'feedback.user', 'observations.author', 'entities' => fn ($q) => $q->with(['term', 'verifier'])->orderBy('start_pos')]);
 
         $hasMl = $note->entities->contains('source', 'ml');
         $view = $hasMl ? $request->query('view', 'rules') : 'rules';
@@ -180,6 +182,7 @@ class NoteController extends Controller
             'view' => $view,
             'canReview' => $request->user()->can('review', $note),
             'canEdit' => $request->user()->can('update', $note),
+            'myRating' => $note->feedback->firstWhere('user_id', $request->user()->id),
         ]);
     }
 

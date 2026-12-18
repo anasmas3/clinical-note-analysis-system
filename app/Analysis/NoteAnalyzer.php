@@ -4,6 +4,7 @@ namespace App\Analysis;
 
 use App\Models\Alert;
 use App\Models\ClinicalNote;
+use App\Services\AuditLogger;
 use App\Services\MlEntityClient;
 use App\Services\SettingsService;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,8 @@ class NoteAnalyzer
         private SummaryGenerator $summaryGenerator,
         private MlEntityClient $mlClient,
         private SettingsService $settings,
+        private AuditLogger $audit,
+        private Dictionary $dictionary,
     ) {}
 
     public function analyze(ClinicalNote $note): AnalysisResult
@@ -46,6 +49,7 @@ class NoteAnalyzer
             [$entities, $vitals, $alerts, $summary] = $this->run($note);
             $ms = (int) round((hrtime(true) - $started) / 1e6);
             $this->save($note, $entities, $vitals, $alerts, $summary, $ms);
+            $this->audit->log('analyze', $note);   // counted as an analysis on the Analytics page (FR-11)
         } catch (Throwable $e) {
             $note->forceFill(['status' => ClinicalNote::STATUS_FAILED])->save();
             throw $e;
@@ -58,6 +62,7 @@ class NoteAnalyzer
     public function run(ClinicalNote $note): array
     {
         $text = $note->raw_text;
+        $this->dictionary->fresh();   // pick up terms added since the last analysis (FR-35)
 
         // 1-4: sections, sentences, abbreviations, dictionary matches
         $sections = $this->sectionDetector->detect($text);
@@ -172,7 +177,8 @@ class NoteAnalyzer
                 'created_at' => $now,
             ], $entities));
 
-            foreach ($vitals as $vital) {
+            // A reading repeated in the same note (e.g. in the exam and again in the assessment) is one measurement
+            foreach (collect($vitals)->unique(fn ($v) => $v['type'].' '.$v['value'].' '.$v['unit']) as $vital) {
                 $note->vitalSigns()->create([
                     'patient_id' => $note->patient_id,
                     'type' => $vital['type'],

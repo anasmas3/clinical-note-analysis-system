@@ -4,7 +4,7 @@ namespace App\Analysis;
 
 /**
  * Whether a finding is about the patient. Two cases are not:
- * - "family": in a Family history section, or after "Mother:" or "family history of" in the same sentence.
+ * - "family": in a Family history section, or after "Mother:", "Mother had", "her father has" or "family history of" in the same sentence.
  * - "allergy": in an Allergies section, or after "allergic to" / "allergy to" in the same sentence.
  * The analysis uses this to keep relatives' conditions and allergies out of
  * alerts and the summary; the review page uses it to colour them.
@@ -29,7 +29,7 @@ final class FindingContext
         if (preg_match('/\b(allergic to|allergy to|allergies:|allergy:)/', $before)) {
             return 'allergy';
         }
-        if (preg_match('/(^\s*'.self::RELATIVES.'\s*:|\bfamily history of\b|\bfh(x)?\s*(of|:)|\b(his|her|patient\'s) '.self::RELATIVES.' (has|had|with)\b)/', $before)) {
+        if (preg_match('/(^\s*'.self::RELATIVES.'\s*:|\bfamily history of\b|\bfh(x)?\s*(of|:)|(^\s*|\b(his|her|patient\'s) )'.self::RELATIVES.' (has|had|with|died of)\b)/', $before)) {
             return 'family';
         }
 

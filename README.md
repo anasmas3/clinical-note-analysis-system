@@ -17,7 +17,7 @@ Everyone uses the same tools so the code behaves the same on every laptop.
    ```
    php -v
    ```
-3. In `C:\xampp\php\php.ini`, turn on the zip extension: find `;extension=zip` and remove the `;`.
+3. In `C:\xampp\php\php.ini`, turn on two extensions: find `;extension=zip` and `;extension=gd` and remove the `;` from each. Zip reads Word files; gd is needed for the Excel export of reports. If `php artisan serve` is already running, stop it and start it again afterwards.
 4. Install **Composer** and point it at `C:\xampp\php\php.exe`. Check with `composer -V`.
 5. Install **Git** (or GitHub Desktop) and get access to the team repo.
 6. Optional, only for reading scanned notes: install **Tesseract OCR** (the Windows installer from UB Mannheim, with English). If `tesseract --version` doesn't work in a new Command Prompt, set its full path in `.env`:
@@ -81,10 +81,22 @@ To rebuild the database from zero: `php artisan migrate:fresh --seed`.
 | 7 patients with allergies | The prototype's patient refs. The MRN is the ref without "PT-20" and the dash: PT-2024-0891 is MRN `240891`. None is linked to an account yet (step 6). |
 | 6 clinical notes | The prototype's sample notes, in `database/seeders/data/notes`. The seeder runs the real analysis engine on each one, so their findings, vital signs and alerts come from the text. |
 | About 90 dictionary terms with abbreviations | The terms in the demo notes and the SDD's worked example, with ICD-10 codes. "Salbutamol" and "Panadol" are left out on purpose for the "Add to dictionary" demo (step 4). |
-| 18 settings | `config/cnas.php`: session timeout, upload size, OCR, alert thresholds |
+| 19 settings | `config/cnas.php`: session timeout, upload size, allowed file types, OCR, alert thresholds. The admin changes them on System settings. |
+| 4 analysis ratings | The prototype's feedback, from Dr. Mitchell, Dr. Chen and Nurse Rodriguez. The low one names Salbutamol and Panadol. |
 | 5 forum threads | The prototype's forum |
 | Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots |
 | "Mock EHR" API client | Its key is `CNAS_DEMO_API_KEY` in `.env` (default `cnas-demo-ehr-key`). Only a hash is stored. |
+
+### Try the FHIR API
+
+The simulated EHR API (FR-40) answers under `/api/fhir` and needs the demo key in the `X-API-Key` header. With `php artisan serve` running:
+
+```
+curl -H "X-API-Key: cnas-demo-ehr-key" http://127.0.0.1:8000/api/fhir/Patient/240891
+curl -H "X-API-Key: cnas-demo-ehr-key" "http://127.0.0.1:8000/api/fhir/Condition?patient=240891"
+```
+
+`MedicationStatement` and `Observation` work the same way, and `POST /api/fhir/Bundle` imports a bundle. The **Mock EHR** page shows the same data without a key, and has a sample bundle to import. Everything is simulated: nothing is sent to a real hospital system.
 
 ### Run the tests
 
@@ -103,16 +115,16 @@ The project uses Laravel's standard layout.
 | Folder | What lives there |
 |---|---|
 | `app/Models` | One Eloquent model per SDD table |
-| `app/Analysis` | The SDD's analysis engine: empty classes with their method names, filled in step 3 |
-| `app/Services` | AuditLogger, SettingsService; DocumentReader, OcrService, MlEntityClient, ReportExporter, FhirMapper stay empty until their step |
-| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze |
-| `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, ApiKey (step 1 onwards) |
+| `app/Analysis` | The SDD's analysis engine (step 3). It reads the dictionary again before every note, so a word added on Feedback review or Dictionary is found in the next note analysed. |
+| `app/Services` | AuditLogger, SettingsService, DocumentReader, OcrService, MlEntityClient, DictionaryService, AnalyticsService, ReportBuilder and ReportExporter (PDF with dompdf, CSV, Excel with PhpSpreadsheet). FhirMapper (FHIR R4 to and from CNAS tables). |
+| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze, `Api/FhirController` serves the FHIR API and the Mock EHR page |
+| `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, and ApiKey for the FHIR API |
 | `app/View/Components` | `AppLayout` and `GuestLayout`, the two page layouts |
 | `database/migrations` | One file per table |
 | `database/seeders` | Demo data from `prototype/assets/js/mock-data.js` |
 | `resources/views` | Blade templates: `layouts/`, `auth/`, `components/`, `profile/` |
 | `public/assets` | The prototype's CSS and fonts, plus `css/sky.css`, the "sky glass" theme loaded last, which gives every page its look |
-| `routes/web.php` | Every page address and who may open it |
+| `routes/web.php`, `routes/api.php` | Every page address and who may open it; the FHIR API |
 | `storage/app/private` | Uploaded note files, out of reach of the browser |
 | `tests/Feature`, `tests/Unit` | Automated tests |
 | `prototype/` | The old HTML/JS prototype (reference only) |

@@ -55,9 +55,9 @@
 
                 <div class="form-group" data-input-panel="upload" @if ($input !== 'upload') hidden @endif>
                     <label for="file" class="form-label">File</label>
-                    <input id="file" name="file" type="file" class="form-input" accept=".txt,.docx,.pdf,.jpg,.jpeg,.png">
+                    <input id="file" name="file" type="file" class="form-input" accept="{{ collect($fileTypes)->map(fn ($t) => '.'.$t)->implode(',') }}">
                     <p class="form-hint">
-                        A .txt, .docx or .pdf file, or a .jpg or .png scan, up to {{ $maxMb }} MB.
+                        {{ ucfirst($fileTypesSentence) }}, up to {{ $maxMb }} MB.
                         @if ($ocrAvailable)
                             Scans are read with OCR, and you check the text before it is analysed.
                         @else

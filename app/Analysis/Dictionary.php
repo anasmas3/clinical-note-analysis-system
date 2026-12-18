@@ -5,10 +5,10 @@ namespace App\Analysis;
 use App\Models\MedicalTerm;
 
 /**
- * The medical dictionary (medical_terms and term_synonyms) loaded once per
- * request into PHP arrays (SDD 5.2), shared by AbbreviationExpander and
- * EntityExtractor. Registered as a scoped singleton, so a term added from
- * Feedback Review (step 4) is used by the next request.
+ * The medical dictionary (medical_terms and term_synonyms) loaded into PHP
+ * arrays (SDD 5.2), shared by AbbreviationExpander and EntityExtractor.
+ * NoteAnalyzer calls fresh() before each analysis, so a term added from
+ * Feedback Review or the Dictionary page is used by the next note analysed (FR-35).
  */
 class Dictionary
 {
@@ -19,6 +19,14 @@ class Dictionary
     private ?array $abbreviations = null;
 
     private int $longest = 1;
+
+    /** Forget the loaded terms; they are read again from the database when next needed. */
+    public function fresh(): void
+    {
+        $this->phrases = null;
+        $this->abbreviations = null;
+        $this->longest = 1;
+    }
 
     /** Find a term by its name or any synonym, in lower case. */
     public function lookup(string $phrase): ?array

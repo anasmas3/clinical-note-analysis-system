@@ -28,17 +28,18 @@ class Navigation
                 'Administration' => [
                     ['label' => 'Admin Dashboard', 'route' => 'dashboard', 'icon' => 'grid'],
                     ['label' => 'User Management', 'route' => 'admin.users.index', 'icon' => 'users'],
-                    ['label' => 'Note Submissions', 'route' => 'admin.notes.index', 'icon' => 'notes', 'step' => 4],
+                    ['label' => 'Note Submissions', 'route' => 'admin.notes.index', 'icon' => 'notes'],
                     ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar', 'step' => 6],
-                    ['label' => 'System Settings', 'route' => 'admin.settings', 'icon' => 'settings', 'step' => 4],
+                    ['label' => 'System Settings', 'route' => 'admin.settings', 'icon' => 'settings'],
                 ],
                 'Analytics & Quality' => [
-                    ['label' => 'Analytics', 'route' => 'admin.analytics', 'icon' => 'chart', 'step' => 4],
-                    ['label' => 'Feedback Review', 'route' => 'admin.feedback', 'icon' => 'feedback', 'step' => 4],
-                    ['label' => 'Dictionary', 'route' => 'admin.dictionary', 'icon' => 'book', 'step' => 4],
-                    ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report', 'step' => 4],
-                    ['label' => 'Forum Moderation', 'route' => 'admin.moderation', 'icon' => 'shield', 'step' => 5],
-                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital', 'step' => 5],
+                    ['label' => 'Analytics', 'route' => 'admin.analytics', 'icon' => 'chart'],
+                    ['label' => 'Feedback Review', 'route' => 'admin.feedback', 'icon' => 'feedback'],
+                    ['label' => 'Dictionary', 'route' => 'admin.dictionary', 'icon' => 'book'],
+                    ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report'],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
+                    ['label' => 'Forum Moderation', 'route' => 'admin.moderation', 'icon' => 'shield'],
+                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital'],
                     ['label' => 'Audit Log', 'route' => 'admin.audit-log', 'icon' => 'history'],
                 ],
             ],
@@ -52,9 +53,9 @@ class Navigation
                     ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar', 'step' => 6],
                 ],
                 'Reports & Collaboration' => [
-                    ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report', 'step' => 4],
-                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum', 'step' => 5],
-                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital', 'step' => 5],
+                    ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report'],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
+                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital'],
                 ],
             ],
             Role::NURSE => [
@@ -65,7 +66,7 @@ class Navigation
                     ['label' => 'Search', 'route' => 'search', 'icon' => 'search'],
                 ],
                 'Collaboration' => [
-                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum', 'step' => 5],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
                 ],
             ],
             Role::PATIENT => [
