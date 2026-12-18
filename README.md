@@ -20,7 +20,11 @@ Everyone uses the same tools so the code behaves the same on every laptop.
 3. In `C:\xampp\php\php.ini`, turn on the zip extension: find `;extension=zip` and remove the `;`.
 4. Install **Composer** and point it at `C:\xampp\php\php.exe`. Check with `composer -V`.
 5. Install **Git** (or GitHub Desktop) and get access to the team repo.
-6. Optional, only for testing OCR: install **Tesseract**. Without it, image uploads show "OCR is not available" and everything else works.
+6. Optional, only for reading scanned notes: install **Tesseract OCR** (the Windows installer from UB Mannheim, with English). If `tesseract --version` doesn't work in a new Command Prompt, set its full path in `.env`:
+   ```
+   CNAS_TESSERACT_PATH="C:/Program Files/Tesseract-OCR/tesseract.exe"
+   ```
+   Without Tesseract, image uploads show "OCR is not available" and everything else works.
 
 Node.js is **not** needed. The pages use plain CSS from `public/assets`.
 
@@ -75,9 +79,9 @@ To rebuild the database from zero: `php artisan migrate:fresh --seed`.
 | Data | Where it comes from |
 |---|---|
 | 7 patients with allergies | The prototype's patient refs. The MRN is the ref without "PT-20" and the dash: PT-2024-0891 is MRN `240891`. None is linked to an account yet (step 6). |
-| 6 clinical notes | The prototype's sample notes, in `database/seeders/data/notes`. They load as **drafts**: the analysis engine analyses them in step 3. |
+| 6 clinical notes | The prototype's sample notes, in `database/seeders/data/notes`. The seeder runs the real analysis engine on each one, so their findings, vital signs and alerts come from the text. |
 | About 90 dictionary terms with abbreviations | The terms in the demo notes and the SDD's worked example, with ICD-10 codes. "Salbutamol" and "Panadol" are left out on purpose for the "Add to dictionary" demo (step 4). |
-| 14 settings | `config/cnas.php`: session timeout, upload size, OCR, alert thresholds |
+| 18 settings | `config/cnas.php`: session timeout, upload size, OCR, alert thresholds |
 | 5 forum threads | The prototype's forum |
 | Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots |
 | "Mock EHR" API client | Its key is `CNAS_DEMO_API_KEY` in `.env` (default `cnas-demo-ehr-key`). Only a hash is stored. |

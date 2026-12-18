@@ -45,10 +45,10 @@ class Navigation
             Role::DOCTOR => [
                 'Clinical Workspace' => [
                     ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'grid'],
-                    ['label' => 'Patients', 'route' => 'patients.index', 'icon' => 'patients', 'step' => 3],
-                    ['label' => 'New Note', 'route' => 'notes.create', 'icon' => 'upload', 'step' => 3],
-                    ['label' => 'Alerts', 'route' => 'alerts.index', 'icon' => 'bell', 'step' => 3],
-                    ['label' => 'Search', 'route' => 'search', 'icon' => 'search', 'step' => 3],
+                    ['label' => 'Patients', 'route' => 'patients.index', 'icon' => 'patients'],
+                    ['label' => 'New Note', 'route' => 'notes.create', 'icon' => 'upload'],
+                    ['label' => 'Alerts', 'route' => 'alerts.index', 'icon' => 'bell'],
+                    ['label' => 'Search', 'route' => 'search', 'icon' => 'search'],
                     ['label' => 'Appointments', 'route' => 'appointments.index', 'icon' => 'calendar', 'step' => 6],
                 ],
                 'Reports & Collaboration' => [
@@ -60,9 +60,9 @@ class Navigation
             Role::NURSE => [
                 'Clinical Support' => [
                     ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'grid'],
-                    ['label' => 'Patients', 'route' => 'patients.index', 'icon' => 'patients', 'step' => 3],
-                    ['label' => 'New Note', 'route' => 'notes.create', 'icon' => 'upload', 'step' => 3],
-                    ['label' => 'Search', 'route' => 'search', 'icon' => 'search', 'step' => 3],
+                    ['label' => 'Patients', 'route' => 'patients.index', 'icon' => 'patients'],
+                    ['label' => 'New Note', 'route' => 'notes.create', 'icon' => 'upload'],
+                    ['label' => 'Search', 'route' => 'search', 'icon' => 'search'],
                 ],
                 'Collaboration' => [
                     ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum', 'step' => 5],

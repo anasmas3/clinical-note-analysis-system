@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FindingController;
+use App\Http\Controllers\NoteController;
+use App\Http\Controllers\PatientController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +32,44 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Doctors and Nurses: patients, notes and search (FR-13 to FR-30, FR-36)
+    Route::middleware('role:doctor,nurse')->group(function () {
+        Route::get('/patients', [PatientController::class, 'index'])->name('patients.index');
+        Route::get('/patients/create', [PatientController::class, 'create'])->name('patients.create');
+        Route::post('/patients', [PatientController::class, 'store'])->name('patients.store');
+        Route::get('/patients/{patient}', [PatientController::class, 'show'])->name('patients.show');
+        Route::get('/patients/{patient}/edit', [PatientController::class, 'edit'])->name('patients.edit');
+        Route::patch('/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+        Route::post('/patients/{patient}/allergies', [PatientController::class, 'addAllergy'])->name('patients.allergies.store');
+        Route::delete('/patients/{patient}/allergies/{allergy}', [PatientController::class, 'removeAllergy'])
+            ->scopeBindings()->name('patients.allergies.destroy');
+
+        Route::get('/notes/new', [NoteController::class, 'create'])->name('notes.create');                 // FR-14 to FR-16
+        Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
+        Route::get('/notes/{note}/ocr', [NoteController::class, 'ocr'])->name('notes.ocr');                 // FR-16
+        Route::post('/notes/{note}/ocr', [NoteController::class, 'confirmOcr'])->name('notes.ocr.confirm');
+        Route::get('/notes/{note}/edit', [NoteController::class, 'edit'])->name('notes.edit');              // FR-18
+        Route::patch('/notes/{note}', [NoteController::class, 'update'])->name('notes.update');
+        Route::get('/notes/{note}/review', [NoteController::class, 'review'])->name('notes.review');        // FR-30
+        Route::post('/notes/{note}/retry', [NoteController::class, 'retry'])->name('notes.retry');          // FR-19
+        Route::get('/notes/{note}/files/{file}', [NoteController::class, 'download'])
+            ->scopeBindings()->name('notes.files.download');                                                 // FR-17
+
+        Route::get('/search', SearchController::class)->name('search');                                     // FR-36
+    });
+
+    // Doctors only: check the findings and handle alerts (FR-31, FR-32)
+    Route::middleware('role:doctor')->group(function () {
+        Route::post('/notes/{note}/review', [NoteController::class, 'saveReview'])->name('notes.review.save');
+        Route::post('/notes/{note}/findings', [FindingController::class, 'store'])->name('findings.store');
+        Route::post('/findings/{finding}/confirm', [FindingController::class, 'confirm'])->name('findings.confirm');
+        Route::patch('/findings/{finding}', [FindingController::class, 'update'])->name('findings.update');
+        Route::delete('/findings/{finding}', [FindingController::class, 'destroy'])->name('findings.destroy');
+
+        Route::get('/alerts', [AnalysisController::class, 'alerts'])->name('alerts.index');
+        Route::post('/alerts/{alert}/acknowledge', [AnalysisController::class, 'acknowledge'])->name('alerts.acknowledge');
+    });
 
     // Admin only
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

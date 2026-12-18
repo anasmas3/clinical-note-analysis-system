@@ -1,4 +1,7 @@
-{{-- Doctor and Nurse dashboard. The note, alert and review figures arrive with step 3. --}}
+{{-- Doctor and Nurse dashboard: note and alert figures, the latest notes, and a way to start a new note. --}}
+@php
+    $isDoctor = Auth::user()->hasRole('doctor');
+@endphp
 <x-app-layout title="Clinical Workspace Dashboard">
     <div class="page-header">
         <div class="page-header-left">
@@ -8,52 +11,52 @@
     </div>
 
     <div class="dash-grid">
-        @foreach ([
-            ['Notes analysed', 'How many of your notes CNAS has read and marked.'],
-            ['Open alerts', 'Critical findings, abnormal vitals and drug-allergy conflicts to acknowledge.'],
-            ['Waiting for review', 'Analysed notes whose findings you have not checked yet.'],
-        ] as [$label, $note])
-            <div class="stat-card span-4">
-                <div class="stat-card-label">{{ $label }}</div>
-                <div class="stat-card-value">–</div>
-                <p class="stat-card-note">{{ $note }} Counted from step 3.</p>
-            </div>
-        @endforeach
+        <div class="stat-card span-4">
+            <div class="stat-card-label">Your notes analysed</div>
+            <div class="stat-card-value">{{ $myAnalysed }}</div>
+            <p class="stat-card-note">Notes you wrote that CNAS has read and marked.</p>
+        </div>
+        <div class="stat-card span-4">
+            <div class="stat-card-label">Open alerts</div>
+            <div class="stat-card-value">{{ $openAlerts }} @if ($highAlerts > 0)<span class="badge badge-error">{{ $highAlerts }} high</span>@endif</div>
+            <p class="stat-card-note">Critical findings, abnormal vital signs and drug-allergy conflicts. @if ($isDoctor) <a href="{{ route('alerts.index') }}">Acknowledge them</a> @else Doctors acknowledge them. @endif</p>
+        </div>
+        <div class="stat-card span-4">
+            <div class="stat-card-label">Waiting for review</div>
+            <div class="stat-card-value">{{ $toReview }}</div>
+            <p class="stat-card-note">Analysed notes whose findings no doctor has checked yet.</p>
+        </div>
 
         <div class="card span-8">
             <div class="card-header">
                 <div>
-                    <h3>How a note is checked</h3>
-                    <p>CNAS suggests; you decide. Nothing goes into the record until you accept it.</p>
+                    <h3>Latest notes</h3>
+                    <p>CNAS suggests; you decide. Check each note's findings before relying on them.</p>
                 </div>
+                <a href="{{ route('search') }}" class="btn btn-secondary btn-sm">Search notes</a>
             </div>
-            <div class="card-body">
-                @foreach ([
-                    ['upload', 'Write or upload the note', 'Type it, or upload a .txt, .docx, .pdf or a scanned image.'],
-                    ['search', 'CNAS marks what it finds', 'Diagnoses, medications with doses, allergies, symptoms and vital signs, highlighted in the text.'],
-                    ['check', 'You accept, edit or reject each finding', 'Negated and family-history findings are marked so they are not mistaken for the patient\'s own.'],
-                ] as $i => [$icon, $title, $sub])
-                    <div class="list-row">
-                        <span class="list-row-icon"><x-icon :name="$icon" /></span>
+            <div class="card-body" style="padding-top: 4px;">
+                @forelse ($recentNotes as $note)
+                    <a href="{{ route('notes.review', $note) }}" class="list-row list-row-link">
+                        <span class="list-row-icon"><x-icon name="notes" /></span>
                         <div class="list-row-main">
-                            <div class="list-row-title">{{ $i + 1 }}. {{ $title }}</div>
-                            <div class="list-row-sub">{{ $sub }}</div>
+                            <div class="list-row-title">{{ $note->patient->fullName() }}, {{ $note->note_type }} note</div>
+                            <div class="list-row-sub">By {{ $note->author->full_name }}, {{ $note->created_at->format('j M Y') }}. {{ Str::limit(Str::before((string) $note->summary, "\n"), 80) }}</div>
                         </div>
-                    </div>
-                @endforeach
+                        @include('partials.note-status', ['status' => $note->status])
+                    </a>
+                @empty
+                    <div class="empty-state"><p>No notes yet. Write the first one with "New note".</p></div>
+                @endforelse
             </div>
         </div>
 
         <div class="dash-stack span-4">
             <div class="feature-card">
                 <h2>Start with a note</h2>
-                <p>Upload a clinical note and review what CNAS finds in it.</p>
+                <p>Type a note or upload a file or scan, then check what CNAS finds in it.</p>
                 <div class="feature-card-action">
-                    @if (Route::has('notes.create'))
-                        <a href="{{ route('notes.create') }}" class="btn btn-glass">New note</a>
-                    @else
-                        <span class="btn btn-glass" aria-disabled="true">Note upload arrives in step 3</span>
-                    @endif
+                    <a href="{{ route('notes.create') }}" class="btn btn-glass">New note</a>
                 </div>
             </div>
 
@@ -62,10 +65,10 @@
                 <div class="card-body" style="padding-top: 8px;">
                     @include('partials.week-strip')
                     <p class="stat-card-note">
-                        @if (Auth::user()->hasRole('doctor'))
+                        @if ($isDoctor)
                             Your appointments will show here once booking arrives in step 6.
                         @else
-                            Patients you work with will show here once notes arrive in step 3.
+                            Today's appointments will show here once booking arrives in step 6.
                         @endif
                     </p>
                 </div>

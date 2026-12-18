@@ -221,6 +221,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 /* ===== Main area and top bar ===== */
 .main-content {
     margin-left: calc(var(--sidebar-width) + 16px);
+    min-width: 0;   /* lets wide tables scroll in their own box instead of widening the page */
     background: transparent;
     position: relative;
 }
@@ -711,3 +712,52 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
     .page-header, .page-header-left, .card-header, .card-header h3 { text-align: left; align-items: flex-start; }
     .card-header { flex-direction: row; }
 }
+
+/* ===== Step 3 pages: patients, notes, review, alerts, search ===== */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 768px) { .form-grid, .form-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+fieldset.form-group { border: 0; padding: 0; margin-left: 0; margin-right: 0; }
+label.tab { cursor: pointer; }
+label.tab:focus-within { box-shadow: 0 0 0 3px rgba(61, 118, 244, 0.35); }
+a.tab { text-decoration: none; }
+.note-editor { font-family: var(--font-family); font-size: 0.9375rem; line-height: 1.7; min-height: 280px; }
+.list-row-link { color: inherit; text-decoration: none; border-radius: 14px; padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
+.list-row-link:hover { background: rgba(61, 118, 244, 0.06); color: inherit; }
+.list-row-title { font-weight: 700; }
+.list-row-sub { font-size: 0.8125rem; color: var(--slate); }
+.stat-card-link { color: inherit; text-decoration: none; }
+.stat-card-link:hover { color: inherit; box-shadow: 0 0 0 2px rgba(61, 118, 244, 0.25), var(--glass-shadow); }
+.stat-card-link.is-selected { box-shadow: 0 0 0 2px var(--cobalt), var(--glass-shadow); }
+.scan-preview { display: block; max-width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.review-actions form { margin: 0; }
+.review-actions .btn svg { width: 16px; height: 16px; vertical-align: -3px; }
+.decision-notice { margin-bottom: 16px; }
+.review-workspace { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; align-items: start; }
+@media (max-width: 1024px) { .review-workspace { grid-template-columns: minmax(0, 1fr); } }
+.review-workspace .workspace-panel { height: auto; }
+.review-workspace .workspace-panel-body { max-height: none; }
+.review-workspace .note-text-display { white-space: pre-wrap; font-size: 0.9375rem; line-height: 1.95; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); padding: 18px 20px; }
+.note-text-display { white-space: pre-wrap; }
+.review-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.summary-lines p { margin: 0 0 6px; line-height: 1.5; }
+.findings-list { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow-y: auto; }
+.entity-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.entity-title { text-decoration: none; }
+.entity-title:hover { text-decoration: underline; }
+.entity-attributes { margin: 6px 0 0; font-size: 0.8125rem; color: var(--slate); line-height: 1.5; }
+.entity-actions-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; margin-top: 8px; padding-top: 8px; }
+.entity-actions-bar form { margin: 0; }
+.finding-edit { flex-basis: auto; }
+.finding-edit[open] { flex-basis: 100%; order: 3; }
+.finding-edit > summary, .add-finding > summary { list-style: none; display: inline-block; }
+.finding-edit > summary::-webkit-details-marker, .add-finding > summary::-webkit-details-marker { display: none; }
+.finding-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; align-items: flex-start; }
+.finding-form .form-input, .finding-form .form-select { width: 100%; }
+.critical-alerts-box { padding: 16px 18px; margin-bottom: 16px; }
+.critical-alerts-header { margin: 0 0 10px; }
+.critical-alert-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.critical-alert-item form { margin: 0; }
+.critical-alert-item.is-acknowledged { border-left-color: var(--line); color: var(--slate); }

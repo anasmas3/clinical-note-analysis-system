@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,18 @@ class Patient extends Model
         } while (static::where('mrn', $mrn)->exists());
 
         return $mrn;
+    }
+
+    /** Patient list and search: an MRN, or words that each match the first or last name. */
+    public function scopeSearch(Builder $query, string $text): void
+    {
+        $query->where(function (Builder $query) use ($text) {
+            $query->where('mrn', 'like', "%$text%")->orWhere(function (Builder $names) use ($text) {
+                foreach (preg_split('/\s+/', trim($text)) as $word) {
+                    $names->where(fn ($w) => $w->where('first_name', 'like', "%$word%")->orWhere('last_name', 'like', "%$word%"));
+                }
+            });
+        });
     }
 
     public function fullName(): string
