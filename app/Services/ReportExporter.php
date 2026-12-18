@@ -74,6 +74,12 @@ class ReportExporter
         return $this->pdf(view('reports.patient-pdf', ['patient' => $patient])->render(), 'portrait');
     }
 
+    /** The patient's own summary from the portal (FR-54): reviewed notes only, in plain words. */
+    public function portalSummary(Patient $patient): string
+    {
+        return $this->pdf(view('portal.pdf', app(PatientRecordService::class)->for($patient))->render(), 'portrait');
+    }
+
     private function pdf(string $html, string $orientation): string
     {
         $options = new Options;

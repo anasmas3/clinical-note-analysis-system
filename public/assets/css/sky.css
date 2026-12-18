@@ -901,3 +901,56 @@ polyline.chart-line { fill: none; }
     .forum-edit-form { min-width: 0; }
 }
 .forum-replies > .card:last-child { margin-top: 16px; }
+
+/* ===== Step 6 pages: booking, schedule, linking, portal records ===== */
+.pick-day-submit { align-self: end; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot-chip { position: relative; cursor: pointer; }
+.slot-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.slot-chip span {
+    display: inline-block; min-width: 68px; padding: 8px 12px; text-align: center;
+    border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums; color: var(--ink); transition: background 0.15s, color 0.15s;
+}
+.slot-chip:hover span { border-color: var(--sky-300); }
+.slot-chip input:checked + span { background: var(--sky-500); border-color: var(--sky-500); color: #fff; box-shadow: 0 4px 10px rgba(84, 174, 245, 0.35); }
+.slot-chip input:focus-visible + span { outline: 2px solid var(--sky-500); outline-offset: 2px; }
+
+.row-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.row-actions form { margin: 0; }
+
+.fact-list { margin: 0; }
+.fact-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.fact-list > div:last-child { border-bottom: 0; }
+.fact-list dt { color: var(--slate); }
+.fact-list dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.record-line { margin: 0 0 8px; }
+.record-line:last-child { margin-bottom: 0; }
+
+.schedule-rows { display: grid; gap: 4px; }
+.schedule-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.schedule-row:last-child { border-bottom: 0; }
+.schedule-day { min-width: 130px; font-weight: 600; }
+.schedule-times { display: flex; align-items: center; gap: 8px; }
+.schedule-times .form-input { width: 130px; }
+.schedule-times .form-input:disabled { opacity: 0.45; }
+
+.record-choices { display: grid; gap: 8px; }
+.record-choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass-strong); cursor: pointer; }
+.record-choice:has(input:checked) { border-color: var(--sky-500); box-shadow: 0 0 0 1px var(--sky-500); }
+.record-choice > input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--sky-500); flex: none; }
+.record-choice > span { flex: 1; min-width: 0; }
+.record-choice .person-sub { display: block; }
+.new-record { margin: 4px 0 8px; }
+.id-check { align-items: flex-start; margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--sky-mist); }
+.id-check input { margin-top: 2px; flex: none; }
+
+.week-strip b.is-busy { position: relative; }
+.week-strip b.is-busy::after { content: ""; position: absolute; bottom: -3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--sky-500); }
+.week-strip b.is-today.is-busy::after { background: var(--ink); }
+
+@media (max-width: 640px) {
+    .appt-row { flex-wrap: wrap; }
+    .schedule-times .form-input { width: 126px; padding-left: 10px; padding-right: 8px; }
+    .row-actions { justify-content: flex-start; }
+}

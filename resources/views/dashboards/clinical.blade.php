@@ -61,16 +61,26 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h3>This week</h3></div>
+                <div class="card-header">
+                    <h3>This week</h3>
+                    @if ($isDoctor)<a href="{{ route('appointments.index') }}" class="btn btn-secondary btn-sm">Appointments</a>@endif
+                </div>
                 <div class="card-body" style="padding-top: 8px;">
                     @include('partials.week-strip')
-                    <p class="stat-card-note">
-                        @if ($isDoctor)
-                            Your appointments will show here once booking arrives in step 6.
-                        @else
-                            Today's appointments will show here once booking arrives in step 6.
-                        @endif
-                    </p>
+                    @if ($isDoctor)
+                        @forelse ($today as $appointment)
+                            <div class="list-row">
+                                <span class="list-row-icon"><x-icon name="calendar" /></span>
+                                <div class="list-row-main">
+                                    <div class="list-row-title">{{ $appointment->startsAt()->format('H:i') }}, {{ $appointment->patientName() }}</div>
+                                    <div class="list-row-sub">{{ $appointment->reason }}</div>
+                                </div>
+                                @include('appointments.partials.status')
+                            </div>
+                        @empty
+                            <p class="stat-card-note">No appointments today. Days with a dot have bookings.</p>
+                        @endforelse
+                    @endif
                 </div>
             </div>
         </div>
