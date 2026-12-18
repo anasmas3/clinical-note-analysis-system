@@ -3,49 +3,49 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Sign-up (FR-01, FR-46). New accounts start as pending_email; Laravel then
+ * emails a signed verification link (FR-02).
+ */
 class RegisteredUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['roles' => [Role::DOCTOR, Role::NURSE, Role::ADMIN, Role::PATIENT]]);
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws ValidationException
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(RegisterRequest $request, AuditLogger $audit): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        $data = $request->validated();
+        $isPatient = $data['role'] === Role::PATIENT;
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'role_id' => Role::idFor($data['role']),
+            'full_name' => $data['full_name'],
+            'email' => $data['email'],
+            'password_hash' => $data['password'],   // hashed by the model's cast
+            'status' => User::STATUS_PENDING_EMAIL,
+            'phone' => $isPatient ? $data['phone'] : null,
+            'national_id' => $isPatient ? $data['national_id'] : null,
+            'date_of_birth' => $isPatient ? $data['date_of_birth'] : null,
         ]);
 
-        event(new Registered($user));
+        $audit->log('create', $user, $user->id);
 
+        event(new Registered($user));   // sends the verification email
+
+        // Logged in only so the "check your email" page can offer to resend the link.
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('verification.notice');
     }
 }

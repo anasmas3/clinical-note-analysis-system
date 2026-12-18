@@ -14,3 +14,4 @@
     <link rel="stylesheet" href="{{ asset('assets/css/'.$style.'.css') }}">
 @endforeach
 <link rel="stylesheet" href="{{ asset('assets/css/chart-theme.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/cnas.css') }}">

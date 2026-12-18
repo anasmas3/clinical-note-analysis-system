@@ -4,7 +4,7 @@
 > CNAS is being rebuilt as a **Laravel 13** app on **XAMPP's MySQL (MariaDB)**, following our SRS, SDD v1.1 and the build plan.
 > The old browser-only prototype is kept in [`prototype/`](prototype/README.md) as the reference for look and behaviour.
 
-**Build status:** step 0 (project setup) is done. Login, sign-up, email verification and password reset come from Laravel Breeze and are styled with the prototype's "clinical chart" CSS. CNAS's own features start in step 1 (accounts and roles).
+**Build status:** steps 0 (project setup) and 1 (accounts and roles) are done: sign-up with role, email verification, admin approval, 5-attempt lockout, password reset, idle timeout, a menu per role, user management and the audit log. Menu items for later steps are shown greyed out with their step number.
 
 ---
 
@@ -48,16 +48,20 @@ Node.js is **not** needed. The pages use plain CSS from `public/assets`.
 
 ### Demo accounts
 
-`migrate --seed` loads these fictional accounts from the prototype. They all use the password `password123!` (demo only). The login page has buttons that fill them in; set `CNAS_SHOW_DEMO_ACCOUNTS=false` in `.env` to hide them.
+`migrate --seed` loads these fictional accounts from the prototype. They all use the password `password123!` (demo only). The login page has buttons that fill in the first four; set `CNAS_SHOW_DEMO_ACCOUNTS=false` in `.env` to hide them.
 
-| Role (from step 1) | Email |
-|---|---|
-| Doctor | `sarah.mitchell@hospital.demo` |
-| Nurse | `james.rodriguez@hospital.demo` |
-| Admin | `admin@hospital.demo` |
-| Patient | `jordan.taylor@hospital.demo` |
+| Role | Email | Status |
+|---|---|---|
+| Doctor | `sarah.mitchell@hospital.demo` | Active |
+| Nurse | `james.rodriguez@hospital.demo` | Active |
+| Admin | `admin@hospital.demo` | Active |
+| Patient | `jordan.taylor@hospital.demo` | Active |
+| Doctor | `emily.chen@hospital.demo` | Active |
+| Nurse | `lisa.park@hospital.demo` | Active |
+| Doctor | `michael.torres@hospital.demo` | Waiting for approval: try approving him as the Admin |
+| Doctor | `robert.kim@hospital.demo` | Suspended: login is refused |
 
-Roles don't exist yet, so all four see the same pages until step 1. Step 1 also adds logging in with a username (such as `sarah.mitchell`).
+Users log in with their email (SRS FR-04).
 
 After pulling teammates' changes, run `composer install` and `php artisan migrate` again.
 To rebuild the database from zero: `php artisan migrate:fresh --seed`.

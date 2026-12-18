@@ -2,34 +2,34 @@
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Auth\Events\Lockout;
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Login with email and password (FR-04).
+ *
+ * Checks, in order:
+ *  1. account not locked (5 wrong passwords in a row lock it for 15 minutes)
+ *  2. password correct
+ *  3. account not waiting for approval (FR-03) and not suspended (FR-08)
+ * An unverified email is allowed through: the "verified" middleware then shows the
+ * "check your email" page, where the link can be sent again (FR-02).
+ */
 class LoginRequest extends FormRequest
 {
-    /**
-     * The resolved rate limiting throttle key.
-     */
-    protected ?string $throttleKey = null;
+    /** Extra guard against guessing many different emails from one computer. */
+    private const MAX_ATTEMPTS_PER_IP = 30;
 
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
@@ -39,65 +39,76 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
-     *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(AuditLogger $audit): void
     {
-        $this->ensureIsNotRateLimited();
+        $this->ensureIpIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        $user = User::where('email', mb_strtolower(trim((string) $this->input('email'))))->first();
 
-            throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
-            ]);
+        if (! $user) {
+            RateLimiter::hit($this->ipKey());
+            $audit->log('login_failed', userId: null);
+            $this->fail(trans('auth.failed'));
         }
 
-        RateLimiter::clear($this->throttleKey());
+        if ($user->isLocked()) {
+            $audit->log('login_locked', $user, $user->id);
+            $this->fail($this->lockedMessage($user));
+        }
+
+        if (! Hash::check((string) $this->input('password'), $user->password_hash)) {
+            RateLimiter::hit($this->ipKey());
+            $nowLocked = $user->recordFailedLogin();
+            $audit->log($nowLocked ? 'lockout' : 'login_failed', $user, $user->id);
+
+            if ($nowLocked) {
+                $this->fail($this->lockedMessage($user));
+            }
+
+            $left = User::MAX_FAILED_LOGINS - $user->failed_login_count;
+            $this->fail(trans('auth.failed')." {$left} ".($left === 1 ? 'attempt' : 'attempts').' left before the account is locked for '.User::LOCKOUT_MINUTES.' minutes.');
+        }
+
+        if ($user->status === User::STATUS_PENDING_APPROVAL) {
+            $this->fail('Your account is waiting for an administrator to approve it. You can log in once it is approved.');
+        }
+
+        if ($user->status === User::STATUS_SUSPENDED) {
+            $this->fail('Your account is suspended. Please contact the administrator.');
+        }
+
+        Auth::login($user, $this->boolean('remember'));
+        $user->recordSuccessfulLogin();
+        RateLimiter::clear($this->ipKey());
+        $audit->log('login', $user, $user->id);
+    }
+
+    private function lockedMessage(User $user): string
+    {
+        $minutes = max(1, (int) ceil(now()->diffInSeconds($user->locked_until) / 60));
+
+        return "This account is locked after 5 wrong passwords. Try again in {$minutes} ".($minutes === 1 ? 'minute' : 'minutes').'.';
     }
 
     /**
-     * Ensure the login request is not rate limited.
-     *
      * @throws ValidationException
      */
-    public function ensureIsNotRateLimited(): void
+    private function fail(string $message): never
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
-        }
-
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+        throw ValidationException::withMessages(['email' => $message]);
     }
 
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
-    public function throttleKey(): string
+    private function ensureIpIsNotRateLimited(): void
     {
-        if ($this->throttleKey !== null) {
-            return $this->throttleKey;
+        if (RateLimiter::tooManyAttempts($this->ipKey(), self::MAX_ATTEMPTS_PER_IP)) {
+            $this->fail(trans('auth.throttle', ['seconds' => RateLimiter::availableIn($this->ipKey()), 'minutes' => 1]));
         }
+    }
 
-        $email = $this->input('email');
-
-        $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
-            : null;
-
-        return $this->throttleKey = $user
-            ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    private function ipKey(): string
+    {
+        return 'login-ip:'.$this->ip();
     }
 }

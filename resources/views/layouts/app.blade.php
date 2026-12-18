@@ -32,7 +32,41 @@
         </div>
     </div>
 
+    @inject('settings', 'App\Services\SettingsService')
+    <div id="idleWarning" class="alert alert-warning" role="alert" hidden
+         style="position: fixed; bottom: var(--space-md); right: var(--space-md); max-width: 360px; z-index: 1000; box-shadow: var(--shadow-lg);">
+        <div class="alert-content">You will be logged out in 1 minute because of inactivity. Click anywhere on the page to stay logged in.</div>
+    </div>
+
     <script>
+        // FR-06: the server logs out after {{ $settings->int('session_timeout_min') }} idle minutes (IdleTimeout middleware).
+        // This warns a minute before, keeps the session alive while the user is active on the page,
+        // and reloads when time is up so the login page appears.
+        (function () {
+            var limitMs = {{ $settings->int('session_timeout_min') }} * 60 * 1000;
+            var warning = document.getElementById('idleWarning');
+            var lastServerContact = Date.now();
+            var lastActivity = Date.now();
+
+            ['click', 'keydown', 'scroll', 'touchstart'].forEach(function (type) {
+                document.addEventListener(type, function () { lastActivity = Date.now(); }, { passive: true });
+            });
+
+            setInterval(function () {
+                var now = Date.now();
+                // Active on the page but no request for a while: tell the server, so typing a long note does not time out.
+                if (lastActivity > lastServerContact && now - lastServerContact > 60 * 1000) {
+                    fetch(window.location.href, { method: 'HEAD', credentials: 'same-origin' });
+                    lastServerContact = now;
+                }
+                var idle = now - Math.max(lastServerContact, lastActivity);
+                warning.hidden = !(idle > limitMs - 60 * 1000 && idle < limitMs);
+                if (now - lastServerContact > limitMs + 2000) {
+                    window.location.reload();
+                }
+            }, 5000);
+        })();
+
         // Opens and closes the sidebar on small screens.
         (function () {
             var button = document.getElementById('mobileMenuBtn');

@@ -1,17 +1,10 @@
-{{-- Sidebar menu.
-     Step 0 has only the pages Breeze provides. Step 1 adds a menu per role
-     (Doctor, Nurse, Admin, Patient) as in prototype/assets/js/navigation.js. --}}
+{{-- Sidebar menu for the logged-in user's role (FR-07). The menus are defined in app/Support/Navigation.php. --}}
 @php
+    use App\Support\Navigation;
+
     $user = Auth::user();
-    $menu = [
-        'Workspace' => [
-            ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => '📊'],
-        ],
-        'Account' => [
-            ['label' => 'My Profile', 'route' => 'profile.edit', 'icon' => '👤'],
-        ],
-    ];
-    $initials = collect(explode(' ', $user->name))->filter()->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+    $sections = Navigation::menuFor($user);
+    $sections['Account'] = Navigation::accountItems();
 @endphp
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -23,16 +16,23 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Main Navigation">
-        @foreach ($menu as $section => $items)
+        @foreach ($sections as $section => $items)
             <div class="nav-section">
                 <div class="nav-section-title">{{ $section }}</div>
                 @foreach ($items as $item)
-                    <a href="{{ route($item['route']) }}"
-                       class="nav-link {{ request()->routeIs($item['route']) ? 'active' : '' }}"
-                       @if (request()->routeIs($item['route'])) aria-current="page" @endif>
-                        <span class="nav-link-icon" aria-hidden="true">{{ $item['icon'] }}</span>
-                        <span class="nav-link-text">{{ $item['label'] }}</span>
-                    </a>
+                    @if (Navigation::exists($item))
+                        @php $active = request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*'); @endphp
+                        <a href="{{ route($item['route']) }}" class="nav-link {{ $active ? 'active' : '' }}" @if ($active) aria-current="page" @endif>
+                            <span class="nav-link-icon" aria-hidden="true">{{ $item['icon'] }}</span>
+                            <span class="nav-link-text">{{ $item['label'] }}</span>
+                        </a>
+                    @else
+                        <span class="nav-link nav-link-soon" title="Not built yet: arrives in build step {{ $item['step'] ?? '?' }}" aria-disabled="true">
+                            <span class="nav-link-icon" aria-hidden="true">{{ $item['icon'] }}</span>
+                            <span class="nav-link-text">{{ $item['label'] }}</span>
+                            <span class="nav-link-step">Step {{ $item['step'] ?? '?' }}</span>
+                        </span>
+                    @endif
                 @endforeach
             </div>
         @endforeach
@@ -40,7 +40,7 @@
         <div class="nav-section">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="nav-link" style="width: 100%; background: none; border: 0; cursor: pointer; text-align: left;">
+                <button type="submit" class="nav-link nav-link-button">
                     <span class="nav-link-icon" aria-hidden="true">🚪</span>
                     <span class="nav-link-text">Logout</span>
                 </button>
@@ -50,10 +50,10 @@
 
     <div class="sidebar-footer">
         <div class="sidebar-user">
-            <div class="sidebar-avatar">{{ mb_strtoupper($initials) }}</div>
+            <div class="sidebar-avatar">{{ $user->initials() }}</div>
             <div class="sidebar-user-info">
-                <div class="sidebar-user-name">{{ $user->name }}</div>
-                <div class="sidebar-user-role">{{ $user->email }}</div>
+                <div class="sidebar-user-name">{{ $user->full_name }}</div>
+                <div class="sidebar-user-role">{{ $user->role->label() }}</div>
             </div>
         </div>
     </div>

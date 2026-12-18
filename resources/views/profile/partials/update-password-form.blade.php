@@ -1,6 +1,6 @@
 <section>
     <h2>Change password</h2>
-    <p class="text-small text-secondary" style="margin-bottom: var(--space-md);">Use a long password that you don't use anywhere else.</p>
+    <p class="text-small text-secondary" style="margin-bottom: var(--space-md);">At least 8 characters, with letters and digits.</p>
 
     <form method="post" action="{{ route('password.update') }}">
         @csrf

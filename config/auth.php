@@ -101,6 +101,11 @@ return [
         ],
     ],
 
+    // FR-02: email verification links are valid for 24 hours (Laravel's default is 60 minutes)
+    'verification' => [
+        'expire' => 1440,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Password Confirmation Timeout

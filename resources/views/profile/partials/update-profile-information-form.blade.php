@@ -11,9 +11,9 @@
         @method('patch')
 
         <div class="form-group">
-            <x-input-label for="name" value="Full name" :required="true" />
-            <x-text-input id="name" name="name" type="text" :value="old('name', $user->name)" required autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" />
+            <x-input-label for="full_name" value="Full name" :required="true" />
+            <x-text-input id="full_name" name="full_name" type="text" :value="old('full_name', $user->full_name)" required autocomplete="name" />
+            <x-input-error :messages="$errors->get('full_name')" />
         </div>
 
         <div class="form-group">
