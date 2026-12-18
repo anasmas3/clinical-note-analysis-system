@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DictionarySeeder::class,
             PatientSeeder::class,
             NoteSeeder::class,
+            FeedbackSeeder::class,
             ForumSeeder::class,
             ScheduleSeeder::class,
             ApiClientSeeder::class,

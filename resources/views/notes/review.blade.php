@@ -1,4 +1,4 @@
-{{-- Note review (SDD screen 8 and 7.3, FR-30 to FR-32): the note with highlighted findings, the summary, the findings and the alerts. --}}
+{{-- Note review (SDD screen 8 and 7.3, FR-30 to FR-34): the note with highlighted findings, the summary, the findings, the alerts, observations and ratings. --}}
 @php
     use App\Models\ExtractedEntity;
     use App\Support\NoteHighlighter;
@@ -214,6 +214,96 @@
             </div>
         </div>
 
+        <div class="review-extras">
+            <section class="card" id="observations" aria-labelledby="observations-title">
+                <div class="card-header">
+                    <div>
+                        <h3 id="observations-title">Observations and recommendations</h3>
+                        <p>Saved in {{ $note->patient->first_name }}'s record and shown on the patient timeline.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @forelse ($note->observations->sortBy('created_at') as $observation)
+                        <article class="observation">
+                            <p>{{ $observation->observation }}</p>
+                            @if ($observation->recommendation)
+                                <p><strong>Recommendation:</strong> {{ $observation->recommendation }}</p>
+                            @endif
+                            <div class="observation-meta">
+                                <span>{{ $observation->author->full_name }}, {{ $observation->created_at->format('j M Y, H:i') }}</span>
+                                @if ($observation->author_id === auth()->id())
+                                    <form method="POST" action="{{ route('observations.destroy', $observation) }}" onsubmit="return confirm('Remove this observation?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-link btn-sm">Remove</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </article>
+                    @empty
+                        <p class="text-secondary">No observations yet.{{ $canReview ? '' : ' Doctors add them.' }}</p>
+                    @endforelse
+
+                    @if ($canReview)
+                        <form method="POST" action="{{ route('observations.store', $note) }}" class="finding-form mt-md">
+                            @csrf
+                            <label for="observation" class="form-label">Observation</label>
+                            <textarea id="observation" name="observation" class="form-textarea" rows="3" maxlength="2000" required>{{ old('observation') }}</textarea>
+                            <label for="recommendation" class="form-label">Recommendation (optional)</label>
+                            <textarea id="recommendation" name="recommendation" class="form-textarea" rows="2" maxlength="2000">{{ old('recommendation') }}</textarea>
+                            <button type="submit" class="btn btn-primary btn-sm">Add observation</button>
+                        </form>
+                    @endif
+                </div>
+            </section>
+
+            <section class="card" id="rating" aria-labelledby="rating-title">
+                <div class="card-header">
+                    <div>
+                        <h3 id="rating-title">Rate this analysis</h3>
+                        <p>
+                            @if ($note->feedback->isEmpty())
+                                No ratings yet.
+                            @else
+                                {{ $note->feedback->count() }} {{ Str::plural('rating', $note->feedback->count()) }}:
+                                accuracy {{ number_format($note->feedback->avg('accuracy_rating'), 1) }},
+                                usefulness {{ number_format($note->feedback->avg('usefulness_rating'), 1) }} out of 5.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('notes.rate', $note) }}" class="finding-form">
+                        @csrf
+                        @foreach (['accuracy_rating' => 'How accurate were the findings?', 'usefulness_rating' => 'How useful was the analysis?'] as $field => $question)
+                            <fieldset class="star-rating">
+                                <legend class="form-label">{{ $question }}</legend>
+                                <div class="star-rating-stars">
+                                    @for ($stars = 5; $stars >= 1; $stars--)
+                                        <input type="radio" id="{{ $field }}-{{ $stars }}" name="{{ $field }}" value="{{ $stars }}"
+                                               @checked((int) old($field, $myRating?->{$field}) === $stars)>
+                                        <label for="{{ $field }}-{{ $stars }}" title="{{ $stars }} {{ Str::plural('star', $stars) }}">
+                                            <span class="sr-only">{{ $stars }} {{ Str::plural('star', $stars) }}</span>
+                                        </label>
+                                    @endfor
+                                </div>
+                            </fieldset>
+                        @endforeach
+                        <label for="comment" class="form-label">Comment (optional)</label>
+                        <textarea id="comment" name="comment" class="form-textarea" rows="2" maxlength="1000" placeholder="For example, which finding was wrong or missing">{{ old('comment', $myRating?->comment) }}</textarea>
+                        <button type="submit" class="btn btn-primary btn-sm">{{ $myRating ? 'Update my rating' : 'Save rating' }}</button>
+                    </form>
+
+                    @if ($note->feedback->where('comment', '!=', null)->isNotEmpty())
+                        <div class="rating-comments mt-md">
+                            @foreach ($note->feedback->whereNotNull('comment') as $feedback)
+                                <p><strong>{{ $feedback->user->full_name }}</strong> ({{ $feedback->accuracy_rating }} and {{ $feedback->usefulness_rating }} stars): {{ $feedback->comment }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </section>
+        </div>
+
         <script>
             // Clicking a highlight shows its finding in the list, and the other way round.
             (function () {
@@ -232,6 +322,10 @@
                 document.querySelectorAll('.entity-title').forEach(function (link) {
                     link.addEventListener('click', function (e) { e.preventDefault(); activate(link.closest('[data-finding]').dataset.finding, 'mark'); });
                 });
+                // After saving a rating or an observation, land on that box. The page's smooth
+                // scrolling can stop short of it on a long note, so jump there directly.
+                var box = location.hash === '#rating' || location.hash === '#observations' ? document.querySelector(location.hash) : null;
+                if (box) window.addEventListener('load', function () { box.scrollIntoView({ behavior: 'instant', block: 'start' }); });
             })();
         </script>
     @endif

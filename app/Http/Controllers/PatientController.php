@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Allergy;
 use App\Models\Patient;
 use App\Services\AuditLogger;
+use App\Services\ReportBuilder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -54,13 +57,50 @@ class PatientController extends Controller
     public function show(Patient $patient): View
     {
         $patient->load(['allergies', 'creator']);
-        $notes = $patient->notes()->with('author')->withCount(['alerts as open_alerts_count' => fn ($a) => $a->whereNull('acknowledged_at')])
+        $notes = $patient->notes()
+            ->with([
+                'author',
+                'observations.author',
+                'entities' => fn ($q) => $q->with('term')->where('is_negated', false)
+                    ->whereIn('category', ['diagnosis', 'history', 'medication', 'treatment_plan'])->orderBy('start_pos'),
+            ])
+            ->withCount(['alerts as open_alerts_count' => fn ($a) => $a->whereNull('acknowledged_at')])
             ->latest('created_at')->get();
         $alerts = $patient->alerts()->open()->with('note')->mostSevereFirst()->get();
-        $vitals = $patient->vitalSigns()->latest('recorded_at')->limit(12)->get();
+        $vitals = $patient->vitalSigns()->orderBy('recorded_at')->get();
         $this->audit->log('view', $patient);
 
-        return view('patients.show', compact('patient', 'notes', 'alerts', 'vitals'));
+        return view('patients.show', [
+            'patient' => $patient,
+            'notes' => $notes,
+            'alerts' => $alerts,
+            'latestVitals' => $vitals->groupBy('type')->map->last(),
+            'chart' => $this->vitalsChart($vitals),
+        ]);
+    }
+
+    /**
+     * FR-37: the vital-signs chart, one point per note date. Blood pressure, heart rate
+     * and oxygen share one scale; temperature and glucose are in the latest values list.
+     *
+     * @return array{labels: list<string>, series: array<string, list<?float>>}
+     */
+    private function vitalsChart(Collection $vitals): array
+    {
+        $byDate = $vitals->groupBy(fn ($v) => $v->recorded_at->format('Y-m-d H:i'));
+        $series = ['Systolic BP' => [], 'Diastolic BP' => [], 'Heart rate' => [], 'SpO2 %' => []];
+        foreach ($byDate as $group) {
+            $measures = $group->reduce(fn ($all, $v) => $all + ReportBuilder::measuresOf($v), []);
+            $series['Systolic BP'][] = $measures['Systolic BP (mmHg)'] ?? null;
+            $series['Diastolic BP'][] = $measures['Diastolic BP (mmHg)'] ?? null;
+            $series['Heart rate'][] = $measures['Heart rate (bpm)'] ?? null;
+            $series['SpO2 %'][] = $measures['SpO2 (%)'] ?? null;
+        }
+
+        return [
+            'labels' => $byDate->keys()->map(fn ($d) => Carbon::parse($d)->format('j M y'))->all(),
+            'series' => array_filter($series, fn ($values) => array_filter($values, fn ($v) => $v !== null)),
+        ];
     }
 
     public function edit(Patient $patient): View

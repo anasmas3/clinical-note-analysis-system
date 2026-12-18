@@ -26,6 +26,7 @@ return [
     'settings' => [
         'session_timeout_min' => ['default' => 15, 'description' => 'Minutes without activity before a user is logged out (FR-06).'],
         'max_upload_mb' => ['default' => 25, 'description' => 'Largest note file that can be uploaded, in MB.'],
+        'allowed_file_types' => ['default' => 'txt,docx,pdf,jpg,jpeg,png', 'description' => 'File types that can be uploaded as notes, separated by commas.'],
         'ocr_enabled' => ['default' => 1, 'description' => 'Read scanned images with Tesseract OCR (1 = on, 0 = off).'],
         'ocr_review_threshold' => ['default' => 80, 'description' => 'OCR confidence (%) below which a note is flagged for checking.'],
         'ml_enabled' => ['default' => 0, 'description' => 'Use the optional scispaCy service (1 = on, 0 = off).'],

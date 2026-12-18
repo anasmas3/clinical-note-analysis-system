@@ -1,4 +1,4 @@
-{{-- Patient profile and timeline (SDD screen 5, FR-13, FR-37): details, allergies, open alerts, notes and recent vital signs. --}}
+{{-- Patient profile and timeline (SDD screen 5, FR-13, FR-37): details, allergies, open alerts, the vital-signs chart and a timeline of notes, diagnoses, medications and observations. --}}
 @php
     use App\Models\Allergy;
 
@@ -17,6 +17,7 @@
     <div class="flex gap-sm mb-md flex-wrap">
         <a href="{{ route('notes.create', ['patient' => $patient->id]) }}" class="btn btn-primary">New note for this patient</a>
         <a href="{{ route('patients.edit', $patient) }}" class="btn btn-secondary">Edit details</a>
+        <a href="{{ route('patients.summary', $patient) }}" class="btn btn-ghost"><x-icon name="report" /> Summary as PDF</a>
     </div>
 
     <div class="dash-grid">
@@ -63,9 +64,14 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h3>Recent vital signs</h3></div>
+                <div class="card-header">
+                    <div>
+                        <h3>Latest vital signs</h3>
+                        <p>The most recent value of each, from the notes.</p>
+                    </div>
+                </div>
                 <div class="card-body" style="padding-top: 4px;">
-                    @forelse ($vitals as $vital)
+                    @forelse ($latestVitals as $vital)
                         <div class="list-row">
                             <div class="list-row-main">
                                 <div class="list-row-title">{{ $vitalNames[$vital->type] }}: {{ $vital->value }} {{ $vital->unit }}</div>
@@ -101,27 +107,57 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <h3>Notes</h3>
-                        <p>Newest first.</p>
+                        <h3>Vital signs over time</h3>
+                        <p>One point per note. Hover a point for its value.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <x-line-chart :labels="$chart['labels']" :series="$chart['series']" label="Vital signs of {{ $patient->fullName() }} over time" />
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3>Timeline</h3>
+                        <p>Notes with the diagnoses, medications and observations in each, newest first.</p>
                     </div>
                     <span class="badge badge-neutral">{{ $notes->count() }} {{ Str::plural('note', $notes->count()) }}</span>
                 </div>
-                <div class="card-body" style="padding-top: 4px;">
+                <div class="card-body">
                     @forelse ($notes as $note)
-                        <a href="{{ route('notes.review', $note) }}" class="list-row list-row-link">
-                            <span class="list-row-icon"><x-icon name="notes" /></span>
-                            <div class="list-row-main">
-                                <div class="list-row-title">{{ ucfirst($note->note_type) }} note, {{ $note->created_at->format('j M Y, H:i') }}</div>
-                                <div class="list-row-sub">
-                                    By {{ $note->author->full_name }}.
-                                    {{ Str::limit(Str::before((string) $note->summary, "\n"), 110) }}
-                                </div>
+                        @php
+                            $diagnoses = $note->entities->filter(fn ($e) => in_array($e->category, ['diagnosis', 'history'], true) && $e->term?->category === 'diagnosis')->unique('term_id');
+                            $medications = $note->entities->whereIn('category', ['medication', 'treatment_plan'])->filter(fn ($e) => $e->term?->category === 'medication')->sortByDesc(fn ($e) => $e->value !== null)->unique('term_id')->sortBy('start_pos');
+                        @endphp
+                        <article class="timeline-item">
+                            <div class="timeline-date">
+                                <strong>{{ $note->created_at->format('j M Y') }}</strong>
+                                <span>{{ $note->created_at->format('H:i') }}</span>
                             </div>
-                            @if ($note->open_alerts_count > 0)
-                                <span class="badge badge-error">{{ $note->open_alerts_count }} {{ Str::plural('alert', $note->open_alerts_count) }}</span>
-                            @endif
-                            @include('partials.note-status', ['status' => $note->status])
-                        </a>
+                            <div class="timeline-body">
+                                <a href="{{ route('notes.review', $note) }}" class="timeline-title">{{ ucfirst($note->note_type) }} note by {{ $note->author->full_name }}</a>
+                                @include('partials.note-status', ['status' => $note->status])
+                                @if ($note->open_alerts_count > 0)
+                                    <span class="badge badge-error">{{ $note->open_alerts_count }} open {{ Str::plural('alert', $note->open_alerts_count) }}</span>
+                                @endif
+                                @if ($diagnoses->isNotEmpty())
+                                    <p><strong>Diagnoses:</strong> {{ $diagnoses->map(fn ($e) => $e->term->term.($e->term->icd10_code ? ' ('.$e->term->icd10_code.')' : ''))->implode(', ') }}.</p>
+                                @endif
+                                @if ($medications->isNotEmpty())
+                                    <p><strong>Medications:</strong> {{ $medications->map(fn ($e) => trim($e->term->term.' '.$e->value.' '.$e->unit.' '.$e->frequency))->implode(', ') }}.</p>
+                                @endif
+                                @if ($diagnoses->isEmpty() && $medications->isEmpty())
+                                    <p class="text-secondary">{{ Str::limit(Str::before((string) $note->summary, "\n"), 110) ?: 'No diagnoses or medications recognised.' }}</p>
+                                @endif
+                                @foreach ($note->observations->sortBy('created_at') as $observation)
+                                    <div class="timeline-observation">
+                                        <strong>Observation by {{ $observation->author->full_name }}:</strong> {{ $observation->observation }}
+                                        @if ($observation->recommendation) <br><strong>Recommendation:</strong> {{ $observation->recommendation }} @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </article>
                     @empty
                         <div class="empty-state">
                             <p>No notes yet. <a href="{{ route('notes.create', ['patient' => $patient->id]) }}">Write the first note</a>.</p>
