@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Review &amp; Analytics — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Analytics &amp; Feedback Review</h1>
+                        <p>Average ratings, low-rated analyses and the terms clinicians report as missed or wrong (FR-11, FR-35).</p>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-xl);">
+                    <div class="stat-card">
+                        <div class="stat-card-icon warning">⭐</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Average accuracy</div>
+                            <div class="stat-card-value" id="fbAvgAccuracy">–</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon teal">👍</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Average usefulness</div>
+                            <div class="stat-card-value" id="fbAvgUsefulness">–</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon blue">📝</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Ratings received</div>
+                            <div class="stat-card-value" id="fbTotal">–</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon error">⚠️</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Low-rated (≤ 2)</div>
+                            <div class="stat-card-value" id="fbLowCount">–</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-xl">
+                    <div class="card-header">
+                        <h3>Low-rated analyses (accuracy or usefulness ≤ 2)</h3>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Note</th>
+                                    <th>Rated by</th>
+                                    <th>Accuracy</th>
+                                    <th>Usefulness</th>
+                                    <th>Comment</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lowRatedBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 3fr 2fr; gap: var(--space-xl); align-items: start;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Frequently reported terms</h3>
+                        </div>
+                        <div class="table-container" style="border: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Term</th>
+                                        <th>Category</th>
+                                        <th>Times reported</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportedTermsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Dictionary additions</h3>
+                        </div>
+                        <div class="card-body" id="dictionaryList"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EHR Integration — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Mock EHR (simulated)</h1>
+                        <p>Shows the analysed data of a patient as FHIR R4 resources, the way the CNAS FHIR API returns them (FR-40, FR-41).</p>
+                    </div>
+                </div>
+
+                <!-- Status banner (NFR-29) -->
+                <div class="alert alert-warning" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <strong>⚠️ Simulated EHR: not connected to a real hospital system</strong>
+                        <div class="text-xs" style="margin-top: 2px;">All data comes from the demo notes in this prototype. Supported resources: Patient, Condition, MedicationStatement, Observation.</div>
+                    </div>
+                    <span class="badge badge-warning">Simulated</span>
+                </div>
+
+                <div class="card mb-lg">
+                    <div class="card-body" style="display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: flex-end;">
+                        <div class="form-group" style="margin: 0; min-width: 220px;">
+                            <label class="form-label" for="ehrPatient">Patient (MRN)</label>
+                            <select id="ehrPatient" class="form-select"></select>
+                        </div>
+                        <div class="form-group" style="margin: 0; min-width: 220px;">
+                            <label class="form-label" for="ehrResource">Resource type</label>
+                            <select id="ehrResource" class="form-select">
+                                <option>Patient</option>
+                                <option>Condition</option>
+                                <option>MedicationStatement</option>
+                                <option>Observation</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnEhrFetch" class="btn btn-teal">Send request</button>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: var(--space-xl); align-items: start;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>What the EHR would show</h3>
+                        </div>
+                        <div class="card-body" id="ehrReadable">
+                            <p class="text-secondary text-sm">Choose a patient and a resource type, then send the request.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>API response</h3>
+                            <code class="text-xs" id="ehrRequestLine"></code>
+                        </div>
+                        <div class="card-body">
+                            <pre id="fhirJsonOutput" style="background: #1e293b; color: #38bdf8; padding: var(--space-md); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.75rem; max-height: 420px; overflow: auto; margin: 0;">{}</pre>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/ehr.js"></script>
+</body>
+</html>

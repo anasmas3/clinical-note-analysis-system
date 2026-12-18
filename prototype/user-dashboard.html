@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/user-dashboard.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Patient Portal</h1>
+                        <p id="userGreeting">Welcome!</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <div class="ud-user-badge">
+                            <span class="ud-avatar" id="headerAvatar">P</span>
+                            <span class="badge badge-info">Patient</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-notice mb-lg">
+                    Final phase (FR-46 to FR-54). Prototype only: appointments and records are stored in this browser.
+                </div>
+
+                <div class="tabs mb-lg" role="tablist">
+                    <button type="button" class="tab" data-tab="overview">Overview</button>
+                    <button type="button" class="tab" data-tab="book">Book Appointment</button>
+                    <button type="button" class="tab" data-tab="appointments">My Appointments</button>
+                    <button type="button" class="tab" data-tab="records">My Records</button>
+                    <button type="button" class="tab" data-tab="profile">My Profile</button>
+                    <button type="button" class="tab" data-tab="help">Help</button>
+                </div>
+
+                <!-- OVERVIEW -->
+                <section class="tab-content" id="tab-overview">
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-xl);">
+                        <div class="stat-card">
+                            <div class="stat-card-icon blue">📅</div>
+                            <div class="stat-card-info">
+                                <div class="stat-card-label">Upcoming appointments</div>
+                                <div class="stat-card-value" id="ovUpcoming">0</div>
+                                <div class="stat-card-change">Maximum 3 at a time</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon teal">🗓️</div>
+                            <div class="stat-card-info">
+                                <div class="stat-card-label">Next appointment</div>
+                                <div class="stat-card-value" id="ovNext" style="font-size: 1rem;">None</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon success">📋</div>
+                            <div class="stat-card-info">
+                                <div class="stat-card-label">Record status</div>
+                                <div class="stat-card-value" id="ovLinked" style="font-size: 1rem;">Not linked</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ovLinkNotice"></div>
+                </section>
+
+                <!-- BOOK (FR-48, FR-49, FR-53) -->
+                <section class="tab-content" id="tab-book">
+                    <div class="card" style="max-width: 720px;">
+                        <div class="card-header">
+                            <h3>Book an Appointment</h3>
+                            <span class="text-xs text-secondary">Confirmed automatically (FR-49)</span>
+                        </div>
+                        <div class="card-body">
+                            <form id="bookForm">
+                                <div class="form-group">
+                                    <label class="form-label" for="bookDoctor">Doctor <span class="required">*</span></label>
+                                    <select id="bookDoctor" class="form-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="bookDate">Date <span class="required">*</span></label>
+                                    <input type="date" id="bookDate" class="form-input" required>
+                                    <div class="form-hint">Clinic days: Sunday to Thursday, 10:00 to 14:00 (demo hours).</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Free times <span class="required">*</span></label>
+                                    <div id="bookSlots" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                        <span class="text-secondary text-sm">Choose a doctor and a date.</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="bookReason">Reason for visit <span class="required">*</span></label>
+                                    <input type="text" id="bookReason" class="form-input" maxlength="200" placeholder="e.g. Follow-up for blood pressure">
+                                </div>
+                                <div id="bookAlert" class="alert hidden"></div>
+                                <button type="submit" class="btn btn-teal btn-lg">Book Appointment</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY APPOINTMENTS (FR-50, FR-51) -->
+                <section class="tab-content" id="tab-appointments">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>My Appointments</h3>
+                            <span class="text-xs text-secondary">You can cancel up to 24 hours before (FR-51)</span>
+                        </div>
+                        <div class="table-container" style="border: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date &amp; time</th>
+                                        <th>Doctor</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="apptBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY RECORDS (FR-47, FR-54) -->
+                <section class="tab-content" id="tab-records">
+                    <div id="recordsContent"></div>
+                </section>
+
+                <!-- PROFILE -->
+                <section class="tab-content" id="tab-profile">
+                    <div class="card" style="max-width: 640px;">
+                        <div class="card-header"><h3>My Profile</h3></div>
+                        <div class="card-body" id="profileContent"></div>
+                    </div>
+                </section>
+
+                <!-- HELP -->
+                <section class="tab-content" id="tab-help">
+                    <div class="card" style="max-width: 760px;">
+                        <div class="card-header"><h3>How the patient portal works</h3></div>
+                        <div class="card-body" style="line-height: 1.7;">
+                            <ol style="margin-left: 20px;">
+                                <li><strong>Book:</strong> pick a doctor, a date and a free time. The booking is confirmed straight away. You can have up to 3 upcoming appointments.</li>
+                                <li><strong>Cancel:</strong> you can cancel from <em>My Appointments</em> up to 24 hours before. After that, please call the clinic.</li>
+                                <li><strong>Records:</strong> on your first visit, show your national ID card at the clinic. A doctor or admin then links your account to your medical record. After that you can see your reviewed notes, allergies, medications, diagnoses and results.</li>
+                                <li><strong>Privacy:</strong> you only see your own record, and only notes a doctor has reviewed.</li>
+                            </ol>
+                            <div class="alert alert-info" style="margin-top: var(--space-md);">
+                                This portal is for information only. It does not replace advice from your doctor. In an emergency, call 123.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/user-dashboard.js"></script>
+</body>
+</html>

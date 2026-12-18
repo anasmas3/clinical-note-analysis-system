@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Settings &amp; Preferences — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>User Account &amp; System Preferences</h1>
+                        <p>Manage display themes, automated clinical notifications, and workstation session security.</p>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: var(--space-xl); align-items: start;">
+                    <!-- LEFT COLUMN: Profile & Session Security Info -->
+                    <div>
+                        <!-- Profile Card -->
+                        <div class="card mb-lg">
+                            <div class="card-header">
+                                <h3>My Profile</h3>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: flex; gap: var(--space-md); align-items: center; margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border-light); padding-bottom: var(--space-md);">
+                                    <div class="sidebar-avatar" style="width: 52px; height: 52px; font-size: 1.25rem;">SM</div>
+                                    <div>
+                                        <h3 id="profileName" style="font-size: 1.1rem; margin-bottom: 2px;">Dr. Sarah Mitchell</h3>
+                                        <div class="text-xs text-secondary" id="profileEmail">sarah.mitchell@hospital.demo</div>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md); font-size: 0.85rem;">
+                                    <div>
+                                        <span class="text-secondary text-xs">System Role:</span><br>
+                                        <strong id="profileRole">PROVIDER</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-secondary text-xs">Department:</span><br>
+                                        <strong id="profileDept">Internal Medicine</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-secondary text-xs">Department:</span><br>
+                                        <strong id="profileLicense">—</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-secondary text-xs">Two-Factor Authentication:</span><br>
+                                        <strong id="profileMfa" style="color: var(--color-success);">Enabled</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workstation Session Security Information (FR-06) -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Session Security Policy</h3>
+                            </div>
+                            <div class="card-body text-xs text-secondary" style="line-height: 1.6;">
+                                <p><strong>Inactivity Timeout:</strong> Workstation automatically locks after <strong>15 minutes</strong> of inactivity to safeguard patient privacy (FR-06).</p>
+                                <p><strong>Lockout Safeguard:</strong> Five consecutive failed authentication attempts enforce a <strong>15-minute cooldown</strong>.</p>
+                                <p style="margin-bottom: 0;"><strong>Data Retention:</strong> Encounter revisions and NLP extraction metadata are preserved for <strong>365 days</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Notification Preferences & Change Password -->
+                    <div>
+                        <!-- Notification Preferences Form -->
+                        <div class="card mb-lg">
+                            <div class="card-header">
+                                <h3>Automated Alert Preferences</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="notifSettingsForm">
+                                    <label class="form-check" style="margin-bottom: var(--space-sm);">
+                                        <input type="checkbox" checked>
+                                        <span>Notify when note analysis completes</span>
+                                    </label>
+                                    <label class="form-check" style="margin-bottom: var(--space-sm);">
+                                        <input type="checkbox" checked>
+                                        <span>Alert when low-confidence (&lt;80%) entities require review</span>
+                                    </label>
+                                    <label class="form-check" style="margin-bottom: var(--space-sm);">
+                                        <input type="checkbox" checked>
+                                        <span>Receive critical allergy and high-risk diagnosis popups</span>
+                                    </label>
+                                    <label class="form-check" style="margin-bottom: var(--space-md);">
+                                        <input type="checkbox" checked>
+                                        <span>Notify on peer replies in monitored forum discussions</span>
+                                    </label>
+
+                                    <button type="submit" class="btn btn-teal">
+                                        Save Alert Preferences
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Demo -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Update Password</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="changePassForm">
+                                    <div class="form-group">
+                                        <label class="form-label" for="currentPassInput">Current Password</label>
+                                        <input type="password" id="currentPassInput" class="form-input" placeholder="••••••••••••" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="newPassInput">New Password (8+ characters, letters and digits)</label>
+                                        <input type="password" id="newPassInput" class="form-input" placeholder="Minimum 8 characters" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="confirmNewPassInput">Confirm New Password</label>
+                                        <input type="password" id="confirmNewPassInput" class="form-input" placeholder="Re-type password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-secondary">
+                                        Update Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/settings.js"></script>
+</body>
+</html>

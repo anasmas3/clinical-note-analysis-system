@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Clinical Note Analysis System</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card-wide" style="max-width: 480px;">
+            <div class="auth-header">
+                <a href="index.html" class="logo-badge" title="Return to Home">CN</a>
+                <h1>Sign In to CNAS</h1>
+                <p class="text-secondary text-small">Clinical Note Analysis System Portal</p>
+            </div>
+
+            <div class="demo-credentials-box">
+                <h4>Demo Accounts (synthetic, click to pre-fill):</h4>
+                <div class="demo-quick-buttons">
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('sarah.mitchell', 'provider')">
+                        <span>🩺 <strong>Dr. Sarah Mitchell</strong> (Doctor)</span>
+                        <span class="badge badge-primary">Doctor</span>
+                    </button>
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('james.rodriguez', 'staff')">
+                        <span>📋 <strong>James Rodriguez, RN</strong> (Nurse)</span>
+                        <span class="badge badge-teal">Nurse</span>
+                    </button>
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('jordan.taylor', 'patient')">
+                        <span>👤 <strong>Jordan Taylor</strong> (Patient, final phase)</span>
+                        <span class="badge badge-info">Patient</span>
+                    </button>
+                    <button type="button" class="demo-quick-btn" onclick="quickFill('admin', 'admin')">
+                        <span>🛡️ <strong>Alex Vance</strong> (Admin)</span>
+                        <span class="badge badge-warning">Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="loginError" class="alert alert-error hidden" role="alert"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="loginUsername">Username <span class="required">*</span></label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="e.g. sarah.mitchell" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+                        <label class="form-label" for="loginPassword" style="margin-bottom: 0;">Password <span class="required">*</span></label>
+                        <a href="forgot-password.html" class="text-xs">Forgot password?</a>
+                    </div>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" class="form-input" placeholder="••••••••••••" required autocomplete="current-password">
+                        <button type="button" id="togglePassword" class="password-toggle" aria-label="Toggle password visibility">👁️</button>
+                    </div>
+                    <div class="form-hint">Demo accounts use password: <code>password123!</code></div>
+                </div>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <label class="form-check">
+                        <input type="checkbox" id="rememberMe">
+                        <span>Remember this workstation</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: var(--space-md);">
+                    Login
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm);">
+                Don't have an account? <a href="register.html"><strong>Sign Up</strong></a>
+            </div>
+
+            <div class="text-center text-xs text-secondary" style="margin-top: var(--space-md);">
+                FR-04: 5 failed attempts lock the account for 15 minutes.
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/login.js"></script>
+</body>
+</html>

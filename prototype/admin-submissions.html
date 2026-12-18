@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Submissions (Metadata View) — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Clinical Note Submissions (Metadata View)</h1>
+                        <p>Privacy-Preserving Administrator Registry: Note metadata inspection without patient clinical text exposure.</p>
+                    </div>
+                </div>
+
+                <!-- SRS Privacy Policy Notice (FR-07) -->
+                <div class="alert alert-info">
+                    <span class="alert-icon">🔒</span>
+                    <div class="alert-content">
+                        <div class="alert-title">Strict Privacy Safeguard (FR-07)</div>
+                        <p style="margin-bottom: 0;">Administrators monitor processing telemetry, throughput, file types, and verification states. Note narrative text containing clinical observations is restricted to authorized Doctors and Nurses.</p>
+                    </div>
+                </div>
+
+                <!-- Submissions Table Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Encounters Ingestion Registry</h3>
+                        <span class="badge badge-teal">Metadata Only Mode</span>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Note ID</th>
+                                    <th>Submission Timestamp</th>
+                                    <th>Uploading Clinician</th>
+                                    <th>Document Format</th>
+                                    <th>Processing Telemetry</th>
+                                    <th>Review State</th>
+                                    <th class="text-right">Audit Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tbody = document.getElementById('submissionsTableBody');
+            const notes = Services.Notes.getAllNotes();
+
+            tbody.innerHTML = notes.map(n => `
+                <tr>
+                    <td><strong>${n.id}</strong></td>
+                    <td>${Utils.formatDateTime(n.uploadDate)}</td>
+                    <td>${Utils.escapeHtml(n.authorName || 'Dr. Mitchell')}</td>
+                    <td><span class="badge badge-neutral uppercase">${n.fileType}</span> (${n.fileSize})</td>
+                    <td>${Utils.getStatusBadge(n.status)}</td>
+                    <td>${Utils.getStatusBadge(n.reviewStatus)}</td>
+                    <td class="text-right">
+                        <span class="badge badge-success">✓ Logged (AUD-${n.id.replace('NOTE-', '')})</span>
+                    </td>
+                </tr>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

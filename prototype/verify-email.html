@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification — Clinical Note Analysis System</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card-wide" style="max-width: 520px; text-align: center;">
+            <div class="auth-header">
+                <a href="index.html" class="logo-badge" title="Return to Home">CN</a>
+                <h1>Verify Your Email</h1>
+                <p class="text-secondary text-small" id="verifyIntro">We sent a verification link to your email address.</p>
+            </div>
+            <div style="font-size: 3.5rem; margin-bottom: var(--space-md);">✉️</div>
+            <div class="alert alert-warning" style="text-align: left;">
+                <span class="alert-icon">🧪</span>
+                <div class="alert-content">
+                    <div class="alert-title">Simulated email (prototype)</div>
+                    <p style="margin-bottom: 0;">This prototype does not send real emails. The button below plays the role of the link in the email.</p>
+                </div>
+            </div>
+            <div class="alert alert-info" style="text-align: left;">
+                <span class="alert-icon">⏱️</span>
+                <div class="alert-content">
+                    <div class="alert-title">FR-02: link valid for 24 hours</div>
+                    <p style="margin-bottom: 0;">You cannot log in until your email address is verified.</p>
+                </div>
+            </div>
+            <div id="resultBox" class="alert hidden" style="text-align: left;"></div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-xl);">
+                <button class="btn btn-primary btn-block" id="verifyBtn" onclick="simulateVerification()">
+                    Open the verification link (simulated)
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="resendEmail()">
+                    Resend Verification Email
+                </button>
+                <a href="login.html" class="btn btn-ghost btn-block">Return to Sign In</a>
+            </div>
+        </div>
+    </div>
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const userId = params.get('user');
+        const resultBox = document.getElementById('resultBox');
+        if (!userId) {
+            document.getElementById('verifyIntro').textContent = 'Open the link from your verification email to confirm your address.';
+            document.getElementById('verifyBtn').disabled = true;
+        }
+        function simulateVerification() {
+            const r = Services.Auth.verifyEmail(userId);
+            resultBox.classList.remove('hidden');
+            if (!r.success) {
+                resultBox.className = 'alert alert-error';
+                resultBox.textContent = r.message;
+                return;
+            }
+            if (r.status === 'pending') {
+                resultBox.className = 'alert alert-warning';
+                resultBox.textContent = 'Email verified. Your account now waits for administrator approval (FR-03). You can log in once it is approved.';
+            } else {
+                resultBox.className = 'alert alert-success';
+                resultBox.textContent = r.alreadyVerified ? r.message : 'Email verified. You can now log in.';
+                setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+            }
+        }
+        function resendEmail() {
+            Utils.showToast('A new verification link was sent (simulated). It is valid for 24 hours.', 'info');
+        }
+    </script>
+</body>
+</html>

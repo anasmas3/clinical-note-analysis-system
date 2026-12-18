@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Appointments</h1>
+                        <p id="apptSubtitle">Patient bookings (FR-52). Bookings are confirmed automatically when the patient books.</p>
+                    </div>
+                </div>
+
+                <div class="card mb-lg">
+                    <div class="card-body" style="padding: var(--space-md);">
+                        <div class="search-bar">
+                            <div class="filter-group">
+                                <select id="apptWhen" class="form-select" aria-label="Show">
+                                    <option value="upcoming">Upcoming</option>
+                                    <option value="past">Past</option>
+                                    <option value="all">All</option>
+                                </select>
+                                <select id="apptStatus" class="form-select" aria-label="Status">
+                                    <option value="all">All statuses</option>
+                                    <option value="confirmed">Confirmed</option>
+                                    <option value="cancelled">Cancelled</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="no_show">No-show</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date &amp; time</th>
+                                    <th>Patient</th>
+                                    <th id="apptDoctorCol">Doctor</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffApptBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Link patient account modal (FR-47) -->
+    <div class="modal-overlay" id="linkPatientModal">
+        <div class="modal" style="max-width: 520px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Link Patient Account</h3>
+                    <div class="text-xs text-secondary" id="linkPatientName"></div>
+                </div>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('linkPatientModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="linkRecordSelect">Patient record</label>
+                    <select id="linkRecordSelect" class="form-select"></select>
+                    <div class="form-hint">Choose the patient's existing record, or create a new record with a new MRN.</div>
+                </div>
+                <label class="form-check" style="margin-top: var(--space-md);">
+                    <input type="checkbox" id="linkIdChecked">
+                    <span>I checked the patient's national ID card in person, and the ID number and date of birth match this account.</span>
+                </label>
+                <div id="linkAlert" class="alert hidden" style="margin-top: var(--space-md);"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('linkPatientModal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="confirmLinkPatient()">Link Account</button>
+            </div>
+        </div>
+    </div>
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/appointments.js"></script>
+</body>
+</html>

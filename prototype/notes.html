@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Notes Repository — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Clinical Notes Repository</h1>
+                        <p>Search, review status, inspect versions, and manage uploaded clinical encounters.</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <a href="upload-note.html" class="btn btn-teal">
+                            <span>📤</span> Upload New Note
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filters & Search Bar Card -->
+                <div class="card mb-lg">
+                    <div class="card-body" style="padding: var(--space-md);">
+                        <div class="search-bar">
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="notesSearch" class="form-input" placeholder="Search by note title, patient reference ID, or tag...">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="statusFilter" class="form-select" aria-label="Filter by processing status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="analyzed">Analyzed</option>
+                                    <option value="needs-review">Needs Review</option>
+                                    <option value="uploaded">Uploaded (Unprocessed)</option>
+                                    <option value="processing">Processing</option>
+                                    <option value="failed">Failed</option>
+                                    <option value="archived">Archived</option>
+                                </select>
+
+                                <select id="sortFilter" class="form-select" aria-label="Sort notes">
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="title">Title (A-Z)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Table Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 id="notesCountDisplay">Clinical Encounter Records</h3>
+                        <div class="text-xs text-secondary">Privacy Rule: De-identified synthetic tokens</div>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Note ID</th>
+                                    <th>Encounter / Patient Ref</th>
+                                    <th>Format &amp; Size</th>
+                                    <th>Uploaded</th>
+                                    <th>Processing</th>
+                                    <th>Review Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notesTableBody">
+                                <tr><td colspan="7" class="text-center py-lg">Loading clinical notes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Note Details Modal -->
+    <div class="modal-overlay" id="noteDetailModal">
+        <div class="modal" style="max-width: 720px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modalNoteTitle">Encounter Details</h3>
+                    <div class="text-xs text-secondary">Record ID: <span id="modalNoteId"></span> • Patient: <span id="modalPatientRef"></span></div>
+                </div>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('noteDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: var(--space-md); margin-bottom: var(--space-md); flex-wrap: wrap;">
+                    <div><span class="text-secondary text-xs">Upload Date:</span> <strong id="modalUploadDate"></strong></div>
+                    <div><span class="text-secondary text-xs">Status:</span> <span id="modalStatus"></span></div>
+                </div>
+
+                <div class="form-label">Note Document Content</div>
+                <pre id="modalNoteContent" style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.8rem; white-space: pre-wrap; max-height: 340px; overflow-y: auto; border: 1px solid var(--color-border);"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('noteDetailModal')">Close</button>
+                <a id="modalOpenAnalysisBtn" href="#" class="btn btn-teal">Open Analysis Workspace</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Version History Modal (FR-30) -->
+    <div class="modal-overlay" id="versionHistoryModal">
+        <div class="modal" style="max-width: 560px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Version Audit Trail</h3>
+                    <div class="text-xs text-secondary" id="historyNoteTitle"></div>
+                </div>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('versionHistoryModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="versionTimelineList" style="padding-top: var(--space-sm);">
+                    <!-- Dynamic timeline items -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('versionHistoryModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/notes.js"></script>
+</body>
+</html>

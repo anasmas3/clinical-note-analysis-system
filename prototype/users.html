@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>User Account Management</h1>
+                        <p>Approve verified sign-ups, change roles, suspend and reactivate accounts (FR-03, FR-08).</p>
+                    </div>
+                </div>
+
+                <!-- User Filters -->
+                <div class="card mb-lg">
+                    <div class="card-body" style="padding: var(--space-md);">
+                        <div class="search-bar">
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="userSearchInput" class="form-input" placeholder="Search by name or email...">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="userRoleFilter" class="form-select" aria-label="Filter by user role">
+                                    <option value="all">All Roles</option>
+                                    <option value="provider">Doctors</option>
+                                    <option value="staff">Nurses</option>
+                                    <option value="admin">Admins</option>
+                                    <option value="patient">Patients</option>
+                                </select>
+
+                                <select id="userStatusFilter" class="form-select" aria-label="Filter by status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="pending">Pending Approval</option>
+                                    <option value="pending_email">Email Not Verified</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Data Table -->
+                <div class="card mb-xl">
+                    <div class="card-header">
+                        <h3>All Accounts</h3>
+                        <div class="text-xs text-secondary">FR-07, FR-08 role-based access</div>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User &amp; Email</th>
+                                    <th>Role</th>
+                                    <th>Specialty / Department</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody">
+                                <tr><td colspan="5" class="text-center py-lg">Loading registered users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Patient account linking (final phase, FR-47) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Patient Accounts: Link at the Clinic (final phase)</h3>
+                        <div class="text-xs text-secondary">FR-47: link only after checking the national ID card in person</div>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient &amp; Email</th>
+                                    <th>National ID</th>
+                                    <th>Date of Birth</th>
+                                    <th>Linked Record</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientLinkTableBody">
+                                <tr><td colspan="5" class="text-center py-lg">Loading patient accounts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+
+    <!-- Link patient account modal (FR-47) -->
+    <div class="modal-overlay" id="linkPatientModal">
+        <div class="modal" style="max-width: 520px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Link Patient Account</h3>
+                    <div class="text-xs text-secondary" id="linkPatientName"></div>
+                </div>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('linkPatientModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="linkRecordSelect">Patient record</label>
+                    <select id="linkRecordSelect" class="form-select"></select>
+                    <div class="form-hint">Choose the patient's existing record, or create a new record with a new MRN.</div>
+                </div>
+                <label class="form-check" style="margin-top: var(--space-md);">
+                    <input type="checkbox" id="linkIdChecked">
+                    <span>I checked the patient's national ID card in person, and the ID number and date of birth match this account.</span>
+                </label>
+                <div id="linkAlert" class="alert hidden" style="margin-top: var(--space-md);"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('linkPatientModal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="confirmLinkPatient()">Link Account</button>
+            </div>
+        </div>
+    </div>
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

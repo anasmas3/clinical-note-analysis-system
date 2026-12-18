@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Dashboard — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Clinical Workspace Dashboard</h1>
+                        <p id="userGreeting">Loading clinical workspace...</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <a href="upload-note.html" class="btn btn-teal">
+                            <span>📤</span> Upload Clinical Note
+                        </a>
+                        <a href="reports.html" class="btn btn-secondary">
+                            <span>📈</span> Generate Report
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Stat Cards -->
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-xl);">
+                    <div class="stat-card">
+                        <div class="stat-card-icon blue">📋</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Notes</div>
+                            <div class="stat-card-value" id="statTotalNotes">0</div>
+                            <div class="stat-card-change positive">Active clinical repository</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-icon warning">⚠️</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Awaiting Review</div>
+                            <div class="stat-card-value" id="statPendingReview">0</div>
+                            <div class="stat-card-change negative">OCR &lt;80% or flagged</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-icon teal">🔬</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">NLP Analyses</div>
+                            <div class="stat-card-value" id="statCompletedAnalyses">0</div>
+                            <div class="stat-card-change positive">Rule-based demo analyser</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-icon error">🚨</div>
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Critical Alerts</div>
+                            <div class="stat-card-value" id="statHighAlerts">0</div>
+                            <div class="stat-card-change negative">Drug allergies &amp; critical labs</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 Column Section: Recent Notes Table + Activity Feed -->
+                <div class="grid" style="grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: var(--space-lg); align-items: start;">
+                    <!-- Recent Notes Table Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Recent Clinical Notes</h3>
+                                <p class="text-xs text-secondary" style="margin-bottom: 0;">Access recent patient encounters and initiate NLP extraction</p>
+                            </div>
+                            <a href="notes.html" class="btn btn-sm btn-secondary">View All Notes</a>
+                        </div>
+                        <div class="table-container" style="border: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Encounter / Patient Ref</th>
+                                        <th>Doctor</th>
+                                        <th>Format</th>
+                                        <th>Uploaded</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentNotesTableBody">
+                                    <tr><td colspan="6" class="text-center">Loading encounters...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Quick Workflows & Activity -->
+                    <div>
+                        <!-- 3-Click Workflow Direct Links Card (NFR usability) -->
+                        <div class="card mb-md">
+                            <div class="card-header">
+                                <h3>Quick Clinical Shortcuts</h3>
+                            </div>
+                            <div class="card-body" style="display: flex; flex-direction: column; gap: 8px;">
+                                <a href="analysis.html?noteId=NOTE-001" class="btn btn-secondary btn-block text-left" style="justify-content: flex-start;">
+                                    <span>🩺</span>
+                                    <span>Open Sample Physical Exam (PT-0891)</span>
+                                </a>
+                                <a href="analysis.html?noteId=NOTE-002" class="btn btn-secondary btn-block text-left" style="justify-content: flex-start;">
+                                    <span>❤️</span>
+                                    <span>Open Cardiology Note (PT-1234)</span>
+                                </a>
+                                <a href="analysis.html?noteId=NOTE-003" class="btn btn-secondary btn-block text-left" style="justify-content: flex-start;">
+                                    <span>🚑</span>
+                                    <span>Open Emergency Triage Note (PT-0056)</span>
+                                </a>
+                                <a href="forum.html" class="btn btn-ghost btn-block text-left" style="justify-content: flex-start;">
+                                    <span>💬</span>
+                                    <span>Clinical Discussion Forum</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Clinical Activity</h3>
+                            </div>
+                            <div class="card-body" id="recentActivityFeed" style="padding-top: var(--space-xs);">
+                                <div class="text-center text-secondary text-xs">Loading activity stream...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

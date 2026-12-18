@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Audit Logs — CNAS Admin</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Security &amp; Operational Audit Trail</h1>
+                        <p>Searchable immutable event log capturing note uploads, NLP extraction calls, entity corrections, and access attempts.</p>
+                    </div>
+                </div>
+
+                <!-- Search and Action Filter -->
+                <div class="card mb-lg">
+                    <div class="card-body" style="padding: var(--space-md);">
+                        <div class="search-bar">
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="auditSearchInput" class="form-input" placeholder="Search audit events by user, action code, resource ID, or detail...">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="auditActionFilter" class="form-select" aria-label="Filter by action type">
+                                    <option value="all">All Event Categories</option>
+                                    <option value="NOTE">Note Upload / Archive</option>
+                                    <option value="ANALYSIS">NLP Analysis Pipeline</option>
+                                    <option value="ENTITY">Clinician Corrections</option>
+                                    <option value="AUTH">Authentication / Logins</option>
+                                    <option value="CONFIG">Configuration Changes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Log Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Event Log Entries (FR-12 Audit Log)</h3>
+                        <span class="badge badge-teal">Live Stream</span>
+                    </div>
+                    <div class="table-container" style="border: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Actor / User</th>
+                                    <th>Action Type</th>
+                                    <th>Target Resource</th>
+                                    <th>Client IP</th>
+                                    <th>Result</th>
+                                    <th>Operational Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAuditTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

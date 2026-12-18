@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Feedback &amp; Review — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Rate Analyses</h1>
+                        <p>Rate how accurate and how useful an analysis was, and report terms the system missed (FR-34).</p>
+                    </div>
+                </div>
+
+                <!-- Academic Scope Notice -->
+                <div class="demo-notice mb-lg">
+                    Prototype: ratings are saved in this browser only. The admin reviews them on the Analytics &amp; Feedback Review page (FR-35). No model is retrained automatically.
+                </div>
+
+                <div class="grid" style="grid-template-columns: 3fr 2fr; gap: var(--space-xl); align-items: start;">
+                    <!-- LEFT COLUMN: Feedback Submission Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Submit Analysis Feedback</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="analysisFeedbackForm">
+                                <div class="form-group">
+                                    <label class="form-label" for="feedbackNoteSelect">Target Clinical Encounter <span class="required">*</span></label>
+                                    <select id="feedbackNoteSelect" class="form-select" required>
+                                        <!-- Dynamically populated with analyzed notes -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Accuracy (1 to 5 stars)</label>
+                                    <div class="star-rating" id="starRatingContainer" style="font-size: 1.75rem; margin-top: 4px;">
+                                        <button type="button" class="star filled" data-value="1" aria-label="1 star">★</button>
+                                        <button type="button" class="star filled" data-value="2" aria-label="2 stars">★</button>
+                                        <button type="button" class="star filled" data-value="3" aria-label="3 stars">★</button>
+                                        <button type="button" class="star filled" data-value="4" aria-label="4 stars">★</button>
+                                        <button type="button" class="star filled" data-value="5" aria-label="5 stars">★</button>
+                                    </div>
+                                    <input type="hidden" id="ratingValue" value="5">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="usefulnessSelect">Usefulness (1 to 5) <span class="required">*</span></label>
+                                    <select id="usefulnessSelect" class="form-select" required>
+                                        <option value="5">5 – Very useful</option>
+                                        <option value="4">4 – Useful</option>
+                                        <option value="3">3 – Neutral</option>
+                                        <option value="2">2 – Not very useful</option>
+                                        <option value="1">1 – Not useful</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="feedbackCorrection">Missed or wrong term (optional)</label>
+                                    <div style="display: flex; gap: var(--space-sm);">
+                                        <input type="text" id="feedbackCorrection" class="form-input" placeholder="e.g. Panadol">
+                                        <select id="feedbackCategory" class="form-select" style="max-width: 160px;" aria-label="Term category">
+                                            <option value="medication">Medication</option>
+                                            <option value="diagnosis">Diagnosis</option>
+                                            <option value="symptom">Symptom</option>
+                                            <option value="allergy">Allergy</option>
+                                            <option value="lab">Lab test</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-hint">The admin can add reported terms to the dictionary (FR-35).</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="feedbackComment">Comment (optional)</label>
+                                    <textarea id="feedbackComment" class="form-textarea" placeholder="What was wrong or missing?" style="min-height: 100px;"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-teal btn-block btn-lg">
+                                    Submit Rating
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Past Feedback Submissions Stream -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Ratings</h3>
+                        </div>
+                        <div class="card-body" id="userFeedbackHistory">
+                            <!-- Dynamically populated with feedback cards -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/feedback.js"></script>
+</body>
+</html>

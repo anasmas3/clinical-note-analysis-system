@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customizable Clinical Reporting — CNAS</title>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/chart-theme.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Customizable Clinical Reports</h1>
+                        <p>Construct aggregated trend reports, medication analyses, and export synthetic findings.</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <button type="button" class="btn btn-secondary" onclick="openShareModal()">
+                            <span>🔗</span> Share Report
+                        </button>
+                        <button type="button" class="btn btn-teal" onclick="saveAsTemplate()">
+                            <span>💾</span> Save Template
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reportRoleNotice" class="alert alert-info hidden"></div>
+
+                <div class="grid" style="grid-template-columns: 1fr 2fr; gap: var(--space-xl); align-items: start;">
+                    <!-- LEFT COLUMN: Report Builder Parameter Controls -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Report Parameters</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Predefined Templates Selector -->
+                            <div class="form-group">
+                                <label class="form-label" for="reportTemplateSelect">Load Saved Template</label>
+                                <select id="reportTemplateSelect" class="form-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="reportTitleInput">Report Name</label>
+                                <input type="text" id="reportTitleInput" class="form-input" value="Monthly Departmental Clinical Summary">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="reportDateRange">Date Interval</label>
+                                <select id="reportDateRange" class="form-select">
+                                    <option value="Last 30 Days (Jan 2025)">Last 30 Days (Jan 2025)</option>
+                                    <option value="Last Quarter (Q4 2024)">Last Quarter (Q4 2024)</option>
+                                    <option value="Current Year to Date">Current Year to Date</option>
+                                    <option value="Custom Range">Custom Range (Simulated)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Clinical Data Categories</label>
+                                <label class="form-check" style="margin-bottom: 6px;">
+                                    <input type="checkbox" id="paramDiagnoses" checked>
+                                    <span>Diagnosis Frequency Trends</span>
+                                </label>
+                                <label class="form-check" style="margin-bottom: 6px;">
+                                    <input type="checkbox" id="paramMedications" checked>
+                                    <span>Prescription &amp; Medication Utilization</span>
+                                </label>
+                                <label class="form-check" style="margin-bottom: 6px;">
+                                    <input type="checkbox" id="paramAlerts" checked>
+                                    <span>Critical Drug Allergies &amp; Lab Flags</span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" id="paramDemographics" checked>
+                                    <span>De-identified Patient Cohort Metrics</span>
+                                </label>
+                            </div>
+
+                            <button type="button" class="btn btn-primary btn-block" onclick="generateReportPreview()">
+                                <span>🔄</span> Update Report Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Report Preview & Export -->
+                    <div class="card">
+                        <div class="card-header" style="flex-wrap: wrap;">
+                            <div>
+                                <h3 id="previewTitle">Clinical Analytics Summary</h3>
+                                <div class="text-xs text-secondary" id="previewDateRange">Last 30 Days</div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="exportReportCSV()" title="Export real client-side CSV file">
+                                    Export CSV
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="simulateExport('pdf')" title="Phase 2 simulated export">
+                                    PDF
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="simulateExport('xlsx')" title="Phase 2 simulated export">
+                                    XLSX
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="simulateExport('docx')" title="Phase 2 simulated export">
+                                    DOCX
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <!-- Synthetic Notice -->
+                            <div class="demo-notice mb-md">
+                                All metrics reflect synthetic demonstration encounters. No live clinical registries connected.
+                            </div>
+
+                            <!-- Diagnosis Trends Section -->
+                            <div style="margin-bottom: var(--space-xl);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: var(--space-sm);">1. Longitudinal Diagnosis Prevalence</h4>
+                                <div id="previewDiagnosesChart">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Medication Utilization Section -->
+                            <div id="previewMedsTable" style="margin-bottom: var(--space-xl);">
+                                <h4 style="font-size: 0.95rem; margin-bottom: var(--space-sm);">2. High-Frequency Prescriptions</h4>
+                                <div class="table-container" style="border: 1px solid var(--color-border);">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Pharmaceutical Entity</th>
+                                                <th>Dosage Regimen</th>
+                                                <th>Total Encounters</th>
+                                                <th>Therapeutic Class</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Lisinopril</strong></td>
+                                                <td>20 mg PO daily</td>
+                                                <td>39</td>
+                                                <td><span class="badge badge-primary">ACE Inhibitor</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Metformin</strong></td>
+                                                <td>1000 mg PO BID</td>
+                                                <td>29</td>
+                                                <td><span class="badge badge-teal">Biguanide (Antidiabetic)</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Atorvastatin</strong></td>
+                                                <td>40 mg PO bedtime</td>
+                                                <td>25</td>
+                                                <td><span class="badge badge-neutral">Statin (Lipid-lowering)</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Aspirin</strong></td>
+                                                <td>81 mg PO daily</td>
+                                                <td>20</td>
+                                                <td><span class="badge badge-neutral">Antiplatelet</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Share Report Modal -->
+    <div class="modal-overlay" id="shareReportModal">
+        <div class="modal" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3>Share Clinical Report (Simulated)</h3>
+                <button type="button" class="modal-close" onclick="Utils.hideModal('shareReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-xs text-secondary" style="margin-bottom: var(--space-md);">
+                    Grant internal clinical review access to authorized healthcare personnel:
+                </p>
+                <div class="form-group">
+                    <label class="form-label" for="shareRecipientSelect">Recipient Colleague</label>
+                    <select id="shareRecipientSelect" class="form-select">
+                        <option value="Dr. Emily Chen (Cardiology)">Dr. Emily Chen (Cardiology)</option>
+                        <option value="James Rodriguez, RN (Nursing Triage)">James Rodriguez, RN (Nursing Triage)</option>
+                        <option value="Quality Assurance Committee">Quality Assurance Committee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Permission Level</label>
+                    <select class="form-select">
+                        <option>Read-Only Analytics</option>
+                        <option>Read &amp; Export Data</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.hideModal('shareReportModal')">Cancel</button>
+                <button type="button" class="btn btn-teal" onclick="confirmShare()">Grant Access</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/services.js"></script>
+    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/reports.js"></script>
+</body>
+</html>
