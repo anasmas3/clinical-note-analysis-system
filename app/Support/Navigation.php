@@ -37,8 +37,9 @@ class Navigation
                     ['label' => 'Feedback Review', 'route' => 'admin.feedback', 'icon' => 'feedback'],
                     ['label' => 'Dictionary', 'route' => 'admin.dictionary', 'icon' => 'book'],
                     ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report'],
-                    ['label' => 'Forum Moderation', 'route' => 'admin.moderation', 'icon' => 'shield', 'step' => 5],
-                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital', 'step' => 5],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
+                    ['label' => 'Forum Moderation', 'route' => 'admin.moderation', 'icon' => 'shield'],
+                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital'],
                     ['label' => 'Audit Log', 'route' => 'admin.audit-log', 'icon' => 'history'],
                 ],
             ],
@@ -53,8 +54,8 @@ class Navigation
                 ],
                 'Reports & Collaboration' => [
                     ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'report'],
-                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum', 'step' => 5],
-                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital', 'step' => 5],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
+                    ['label' => 'Mock EHR (simulated)', 'route' => 'mock-ehr', 'icon' => 'hospital'],
                 ],
             ],
             Role::NURSE => [
@@ -65,7 +66,7 @@ class Navigation
                     ['label' => 'Search', 'route' => 'search', 'icon' => 'search'],
                 ],
                 'Collaboration' => [
-                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum', 'step' => 5],
+                    ['label' => 'Discussion Forum', 'route' => 'forum.index', 'icon' => 'forum'],
                 ],
             ],
             Role::PATIENT => [

@@ -842,3 +842,62 @@ polyline.chart-line { fill: none; }
     .bar-meter { display: none; }
 }
 .plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* ===== Step 5 pages: forum, moderation, Mock EHR ===== */
+.thread-item { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.thread-item:last-child { border-bottom: 0; }
+.thread-item h4 { margin: 0 0 4px; font-size: 1rem; }
+.thread-item h4 a { color: var(--ink); text-decoration: none; }
+.thread-item h4 a:hover { color: var(--cobalt); text-decoration: underline; }
+.thread-item p { margin: 0 0 4px; }
+.thread-item-main { min-width: 0; }
+.thread-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+.thread-replies { font-size: 0.875rem; color: var(--slate); white-space: nowrap; }
+.thread-replies strong { font-size: 1.125rem; color: var(--ink); }
+
+.forum-form-card { max-width: 860px; }
+.forum-post { margin-bottom: 12px; }
+.forum-post.is-hidden { opacity: 0.75; border-style: dashed; }
+.forum-post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.forum-post-head .text-secondary { margin-left: 6px; font-size: 0.875rem; }
+.forum-post-body { line-height: 1.65; color: var(--ink-soft); overflow-wrap: anywhere; }
+.forum-post-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.forum-post-actions form { margin: 0; }
+.forum-edit-form { display: grid; gap: 8px; margin-top: 10px; min-width: min(560px, 80vw); }
+.forum-edit-form .btn { justify-self: start; }
+.forum-opening { margin-bottom: 20px; }
+.moderation-bar .card-body { padding-top: 12px; padding-bottom: 12px; }
+.moderation-bar form { margin: 0; }
+
+.anon-analysis { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: rgba(228, 237, 254, 0.55); border: 1px solid rgba(47, 94, 214, 0.18); }
+.anon-analysis-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.anon-analysis-head .text-secondary { display: block; font-size: 0.875rem; }
+.anon-analysis-head .badge { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.anon-analysis-head .badge svg { width: 14px; height: 14px; }
+.anon-analysis-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 0.9375rem; }
+.anon-analysis-list dt { font-weight: 600; color: var(--ink); }
+.anon-analysis-list dd { margin: 0; color: var(--ink-soft); }
+
+.report-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.report-item:first-child { padding-top: 0; }
+.report-item:last-child { border-bottom: 0; }
+.report-item-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.report-item-head .text-secondary { margin-left: 4px; }
+.report-quote { margin: 0 0 8px; padding: 10px 14px; border-left: 3px solid var(--color-border); background: rgba(28, 37, 65, 0.03); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--ink-soft); white-space: pre-line; }
+.report-reason { margin: 0 0 12px; }
+.report-item form { margin: 0; }
+
+.simulated-banner strong { margin-right: 4px; }
+.code-block { margin: 6px 0 8px; padding: 12px 14px; border-radius: var(--radius-sm); background: #1C2541; color: #E8EEFC; font-family: ui-monospace, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-block-tall { max-height: 420px; overflow: auto; white-space: pre; overflow-wrap: normal; }
+.code-input { font-family: ui-monospace, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; }
+
+@media (max-width: 768px) {
+    .thread-item { flex-direction: column; gap: 8px; }
+    .thread-item-side { flex-direction: row; align-items: center; }
+    .anon-analysis-head, .report-item-head, .forum-post-head { flex-direction: column; }
+    .anon-analysis-list { grid-template-columns: 1fr; }
+    .anon-analysis-list dd { margin-bottom: 6px; }
+    .forum-edit-form { min-width: 0; }
+}
+.forum-replies > .card:last-child { margin-top: 16px; }

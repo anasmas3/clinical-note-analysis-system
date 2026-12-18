@@ -35,5 +35,13 @@ class SectionDetectorTest extends TestCase
         $this->assertSame('allergy', FindingContext::of($text, $sections, strpos($text, 'penicillin')));
         $this->assertSame('allergy', FindingContext::of($text, $sections, strpos($text, 'sulfa')), '"Allergic to" earlier in the sentence');
         $this->assertNull(FindingContext::of($text, $sections, strpos($text, 'amoxicillin')), 'a new sentence is a prescription again');
+
+        $text = "Hx of HTN. Mother had breast cancer. Father died of MI. Her brother has asthma. Mother reports he has asthma.";
+        $sections = (new SectionDetector)->detect($text);
+        $this->assertNull(FindingContext::of($text, $sections, strpos($text, 'HTN')));
+        $this->assertSame('family', FindingContext::of($text, $sections, strpos($text, 'breast')), 'a sentence that starts with the relative');
+        $this->assertSame('family', FindingContext::of($text, $sections, strpos($text, 'MI')));
+        $this->assertSame('family', FindingContext::of($text, $sections, strpos($text, 'asthma')));
+        $this->assertNull(FindingContext::of($text, $sections, strrpos($text, 'asthma')), 'the mother as the one who tells');
     }
 }

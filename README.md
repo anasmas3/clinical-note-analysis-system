@@ -87,6 +87,17 @@ To rebuild the database from zero: `php artisan migrate:fresh --seed`.
 | Working hours | Each active doctor, Sunday to Thursday 10:00–14:00, 20-minute slots |
 | "Mock EHR" API client | Its key is `CNAS_DEMO_API_KEY` in `.env` (default `cnas-demo-ehr-key`). Only a hash is stored. |
 
+### Try the FHIR API
+
+The simulated EHR API (FR-40) answers under `/api/fhir` and needs the demo key in the `X-API-Key` header. With `php artisan serve` running:
+
+```
+curl -H "X-API-Key: cnas-demo-ehr-key" http://127.0.0.1:8000/api/fhir/Patient/240891
+curl -H "X-API-Key: cnas-demo-ehr-key" "http://127.0.0.1:8000/api/fhir/Condition?patient=240891"
+```
+
+`MedicationStatement` and `Observation` work the same way, and `POST /api/fhir/Bundle` imports a bundle. The **Mock EHR** page shows the same data without a key, and has a sample bundle to import. Everything is simulated: nothing is sent to a real hospital system.
+
 ### Run the tests
 
 ```
@@ -105,15 +116,15 @@ The project uses Laravel's standard layout.
 |---|---|
 | `app/Models` | One Eloquent model per SDD table |
 | `app/Analysis` | The SDD's analysis engine (step 3). It reads the dictionary again before every note, so a word added on Feedback review or Dictionary is found in the next note analysed. |
-| `app/Services` | AuditLogger, SettingsService, DocumentReader, OcrService, MlEntityClient, DictionaryService, AnalyticsService, ReportBuilder and ReportExporter (PDF with dompdf, CSV, Excel with PhpSpreadsheet). FhirMapper stays empty until its step. |
-| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze |
-| `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, ApiKey (step 1 onwards) |
+| `app/Services` | AuditLogger, SettingsService, DocumentReader, OcrService, MlEntityClient, DictionaryService, AnalyticsService, ReportBuilder and ReportExporter (PDF with dompdf, CSV, Excel with PhpSpreadsheet). FhirMapper (FHIR R4 to and from CNAS tables). |
+| `app/Http/Controllers` | Controllers; `Auth/` comes from Breeze, `Api/FhirController` serves the FHIR API and the Mock EHR page |
+| `app/Http/Middleware` | EnsureRole, EnsureAccountActive, IdleTimeout, and ApiKey for the FHIR API |
 | `app/View/Components` | `AppLayout` and `GuestLayout`, the two page layouts |
 | `database/migrations` | One file per table |
 | `database/seeders` | Demo data from `prototype/assets/js/mock-data.js` |
 | `resources/views` | Blade templates: `layouts/`, `auth/`, `components/`, `profile/` |
 | `public/assets` | The prototype's CSS and fonts, plus `css/sky.css`, the "sky glass" theme loaded last, which gives every page its look |
-| `routes/web.php` | Every page address and who may open it |
+| `routes/web.php`, `routes/api.php` | Every page address and who may open it; the FHIR API |
 | `storage/app/private` | Uploaded note files, out of reach of the browser |
 | `tests/Feature`, `tests/Unit` | Automated tests |
 | `prototype/` | The old HTML/JS prototype (reference only) |

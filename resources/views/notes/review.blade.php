@@ -32,6 +32,10 @@
         @if ($canReview && $note->status === 'analyzed')
             <form method="POST" action="{{ route('notes.review.save', $note) }}">@csrf <button type="submit" class="btn btn-primary">Save review</button></form>
         @endif
+        @if ($analysed)
+            {{-- FR-43: opens a new discussion with this analysis attached, without patient identifiers --}}
+            <a href="{{ route('forum.create', ['note' => $note->id]) }}" class="btn btn-secondary"><x-icon name="forum" /> Discuss in forum</a>
+        @endif
         @foreach ($note->files as $file)
             <a href="{{ route('notes.files.download', [$note, $file]) }}" class="btn btn-ghost">
                 <x-icon name="upload" /> {{ $file->original_name }}@if ($file->ocr_used) (OCR {{ number_format($file->ocr_confidence, 0) }}%)@endif

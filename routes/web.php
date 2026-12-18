@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\FhirController;
 use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\FindingController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\ProfileController;
@@ -62,6 +64,17 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             ->scopeBindings()->name('notes.files.download');                                                 // FR-17
 
         Route::get('/search', SearchController::class)->name('search');                                     // FR-36
+
+        // Discussion forum: doctors and nurses write (FR-42 to FR-44)
+        Route::get('/forum/new', [ForumController::class, 'create'])->name('forum.create');
+        Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+        Route::patch('/forum/{thread}', [ForumController::class, 'update'])->whereNumber('thread')->name('forum.update');
+        Route::delete('/forum/{thread}', [ForumController::class, 'destroy'])->whereNumber('thread')->name('forum.destroy');
+        Route::post('/forum/{thread}/posts', [ForumController::class, 'reply'])->whereNumber('thread')->name('forum.reply');
+        Route::post('/forum/{thread}/report', [ForumController::class, 'reportThread'])->whereNumber('thread')->name('forum.report');
+        Route::patch('/forum/posts/{post}', [ForumController::class, 'updatePost'])->name('forum.posts.update');
+        Route::delete('/forum/posts/{post}', [ForumController::class, 'destroyPost'])->name('forum.posts.destroy');
+        Route::post('/forum/posts/{post}/report', [ForumController::class, 'reportPost'])->name('forum.posts.report');
     });
 
     // Doctors only: check the findings and handle alerts (FR-31, FR-32)
@@ -86,6 +99,18 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     });
 
     // Admin only
+
+    // The admin reads the forum to moderate it (SDD screen 12)
+    Route::middleware('role:doctor,nurse,admin')->group(function () {
+        Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
+        Route::get('/forum/{thread}', [ForumController::class, 'show'])->whereNumber('thread')->name('forum.show');
+    });
+
+    // Mock EHR, simulated (SDD screen 13, FR-41): the admin reads, doctors also import
+    Route::middleware('role:doctor,admin')->group(function () {
+        Route::get('/mock-ehr', [FhirController::class, 'page'])->name('mock-ehr');
+    });
+    Route::post('/mock-ehr/import', [FhirController::class, 'importFromPage'])->middleware('role:doctor')->name('mock-ehr.import');
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', [AdminController::class, 'users'])->name('users.index');               // FR-08
         Route::post('/users/{user}/approve', [AdminController::class, 'approve'])->name('users.approve');
@@ -110,6 +135,14 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::patch('/dictionary/{term}', [AdminController::class, 'updateTerm'])->name('dictionary.update');
         Route::post('/dictionary/{term}/synonyms', [AdminController::class, 'addSynonym'])->name('dictionary.synonyms.store');
         Route::delete('/dictionary/synonyms/{synonym}', [AdminController::class, 'removeSynonym'])->name('dictionary.synonyms.destroy');
+
+        Route::get('/moderation', [ForumController::class, 'moderation'])->name('moderation');            // FR-45
+        Route::post('/moderation/posts/{post}/toggle', [ForumController::class, 'togglePost'])->name('moderation.posts.toggle');
+        Route::delete('/moderation/posts/{post}', [ForumController::class, 'moderateDeletePost'])->name('moderation.posts.destroy');
+        Route::post('/moderation/threads/{thread}/status', [ForumController::class, 'setThreadStatus'])->name('moderation.threads.status');
+        Route::delete('/moderation/threads/{thread}', [ForumController::class, 'moderateDeleteThread'])->name('moderation.threads.destroy');
+        Route::post('/moderation/users/{user}/suspend', [ForumController::class, 'suspendAuthor'])->name('moderation.users.suspend');
+        Route::post('/moderation/reports/{report}/resolve', [ForumController::class, 'resolve'])->name('moderation.reports.resolve');
 
         Route::get('/audit-log', [AdminController::class, 'auditLog'])->name('audit-log');            // FR-12
     });
