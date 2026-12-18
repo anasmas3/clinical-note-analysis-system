@@ -1,0 +1,118 @@
+/* ===========================================
+   CNAS - Landing page (index.html)
+   The hero shows the product's signature: a clinical note
+   marked with the same highlighter colours as the review page.
+   Shared colours and fonts come from base.css and chart-theme.css.
+   =========================================== */
+
+.welcome-page {
+    min-height: 100vh;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 56px);
+    display: flex;
+    flex-direction: column;
+}
+
+.welcome-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+.welcome-brand { display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); text-decoration: none; }
+.welcome-brand:hover { text-decoration: none; }
+.welcome-brand-mark {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--color-primary-blue); color: #fff;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 600; font-size: 0.95rem;
+}
+.welcome-brand-name { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+.welcome-brand-name span { display: block; font-family: var(--font-family); font-weight: 400; font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.welcome-nav-links { display: flex; gap: 24px; }
+.welcome-nav-links a { color: var(--color-text-primary); font-weight: 700; font-size: var(--font-size-sm); }
+
+.welcome-hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+    padding: clamp(40px, 8vh, 96px) 0;
+}
+
+.welcome-copy h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    max-width: 13ch;
+    margin-bottom: 24px;
+}
+.welcome-lead { font-size: 1.125rem; line-height: 1.6; color: var(--color-text-secondary); max-width: 44ch; margin-bottom: 32px; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.welcome-who { font-size: var(--font-size-sm); color: var(--color-text-secondary); max-width: 52ch; padding-top: 20px; border-top: 1px solid var(--color-border); }
+
+/* The note sheet */
+.welcome-sheet {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px 24px;
+    position: relative;
+}
+.welcome-sheet::before {
+    /* margin rule, like a printed chart page */
+    content: "";
+    position: absolute; top: 0; bottom: 0; left: 18px;
+    border-left: 1px solid #EFD3CF;
+}
+.welcome-sheet figcaption {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 1px solid var(--color-border-light);
+}
+.welcome-sheet figcaption strong { font-family: var(--font-display); font-size: 1.125rem; }
+.welcome-sheet figcaption span { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.sheet-text { font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.85; color: #1E2B27; }
+.sheet-text p { margin-bottom: 10px; }
+.welcome-sheet .hl-legend { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--color-border-light); }
+.welcome-sheet .hl { cursor: default; }
+
+/* The one motion moment: marks are drawn in, one after another, like a highlighter pen */
+@media (prefers-reduced-motion: no-preference) {
+    .sheet-text .hl:not(.is-negated):not(.is-family) {
+        background-size: 0% 100%;
+        background-repeat: no-repeat;
+        animation: hl-draw 520ms cubic-bezier(.3, .7, .3, 1) forwards;
+    }
+    .sheet-text .hl-symptom { background-image: linear-gradient(var(--hl-symptom), var(--hl-symptom)); }
+    .sheet-text .hl-diagnosis { background-image: linear-gradient(var(--hl-diagnosis), var(--hl-diagnosis)); }
+    .sheet-text .hl-allergy { background-image: linear-gradient(var(--hl-allergy), var(--hl-allergy)); }
+    .sheet-text .hl-medication { background-image: linear-gradient(var(--hl-medication), var(--hl-medication)); }
+    .sheet-text .hl-lab { background-image: linear-gradient(var(--hl-lab), var(--hl-lab)); }
+    .sheet-text .hl:not(.is-negated):not(.is-family) { background-color: transparent; }
+    .sheet-text p:nth-child(1) .hl { animation-delay: 300ms; }
+    .sheet-text p:nth-child(2) .hl:nth-of-type(1) { animation-delay: 650ms; }
+    .sheet-text p:nth-child(2) .hl:nth-of-type(2) { animation-delay: 850ms; }
+    .sheet-text p:nth-child(3) .hl { animation-delay: 1100ms; }
+    .sheet-text p:nth-child(4) .hl:nth-of-type(1) { animation-delay: 1350ms; }
+    .sheet-text p:nth-child(4) .hl:nth-of-type(2) { animation-delay: 1550ms; }
+    .sheet-text p:nth-child(5) .hl { animation-delay: 1800ms; }
+}
+@keyframes hl-draw { to { background-size: 100% 100%; } }
+
+.welcome-footer {
+    padding: 20px 0 28px;
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 900px) {
+    .welcome-hero { grid-template-columns: minmax(0, 1fr); }
+    .welcome-nav-links a:first-child { display: none; }
+}

@@ -1,2 +1,15 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files and use LF line endings in the repo
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+# Binary files
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
